@@ -1,11 +1,12 @@
 import { createClient } from '@/lib/supabase/server';
 import { PRESTATIONS } from '@/components/offers';
 import RequestForm from '@/components/RequestForm';
+import { ADDRESS, CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE, CONTACT_TEL } from '@/lib/contact';
 
 export const metadata = {
   title: 'Contact et demande de devis | Equimarge',
   description:
-    'Demandez un devis pour la mise en conformité RGPD, le DPO externalisé, la conformité IA ou l’anti-blanchiment. Réponse sous 48 h ouvrées. Par e-mail : contact@equimarge.fr.',
+    'Demandez un devis pour la mise en conformité RGPD, le DPO externalisé, la conformité IA ou l’anti-blanchiment. Réponse sous 48 h ouvrées, par e-mail ou par téléphone.',
   alternates: { canonical: '/contact' },
 };
 export const dynamic = 'force-dynamic';
@@ -32,15 +33,15 @@ export default async function Page(props) {
       <div className="contact-direct">
         <div>
           <span className="eyebrow">E-mail</span>
-          <a href="mailto:contact@equimarge.fr">contact@equimarge.fr</a>
+          <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
         </div>
         <div>
           <span className="eyebrow">Téléphone</span>
-          <a href="tel:+33766557340">07 66 55 73 40</a>
+          <a href={CONTACT_TEL}>{CONTACT_PHONE}</a>
         </div>
         <div>
           <span className="eyebrow">Adresse</span>
-          <span>1 rue du Bocage, 93450 L'Île-Saint-Denis</span>
+          <span>{ADDRESS}</span>
         </div>
       </div>
 

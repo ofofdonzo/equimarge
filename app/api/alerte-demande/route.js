@@ -5,6 +5,7 @@ import webpush from 'web-push';
 import { poleOf } from '@/components/offers';
 import { SUPABASE_URL } from '@/lib/supabase/config';
 import { VAPID_PUBLIC_KEY } from '@/lib/push';
+import { CONTACT_MAILTO } from '@/lib/contact';
 
 // Alerte immédiate à chaque nouvelle demande, même quand le poste de travail est fermé.
 // Appelée par la base Supabase (déclencheur « alerte_nouvelle_demande », voir schema.sql et le README).
@@ -31,7 +32,7 @@ async function sendPush(r, env) {
   if (error) throw new Error('lecture des appareils : ' + error.message);
   if (!subs?.length) return 'aucun appareil abonné';
 
-  webpush.setVapidDetails(VAPID_SUBJECT || 'mailto:contact@equimarge.fr', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+  webpush.setVapidDetails(VAPID_SUBJECT || CONTACT_MAILTO, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
   const payload = JSON.stringify({
     id: String(r.id || ''),
     title: `Nouvelle demande : ${oneLine(r.company, 80)}`,

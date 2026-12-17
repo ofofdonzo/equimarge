@@ -1,9 +1,62 @@
 import Link from 'next/link';
 import { Check } from '@/components/icons';
 import { PRESTATIONS } from '@/components/offers';
+import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE, CONTACT_TEL } from '@/lib/contact';
 import { siteUrl } from '@/lib/site';
 
 export const metadata = { alternates: { canonical: '/' } };
+
+// Ce que les textes imposent, avec leur source officielle. Chiffres et articles vérifiés sur les textes.
+const RULES = [
+  {
+    figure: '4 %',
+    title: 'du chiffre d’affaires mondial',
+    text: 'C’est le plafond des amendes du RGPD, ou 20 millions d’euros si ce montant est plus élevé (article 83).',
+    source: { label: 'RGPD sur EUR-Lex', href: 'https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32016R0679' },
+  },
+  {
+    figure: '72 h',
+    title: 'pour notifier une fuite',
+    text: 'Une violation de données qui présente un risque pour les personnes doit être notifiée à la CNIL dans les 72 heures (article 33).',
+    source: { label: 'CNIL : notifier une violation', href: 'https://www.cnil.fr/fr/notifier-une-violation-de-donnees-personnelles' },
+  },
+  {
+    figure: 'Art. 37',
+    title: 'DPO obligatoire',
+    text: 'Pour les organismes publics et les entreprises qui suivent des personnes ou traitent des données sensibles à grande échelle.',
+    source: { label: 'CNIL : désigner un DPO', href: 'https://www.cnil.fr/fr/designation-dpo' },
+  },
+  {
+    figure: '2 févr. 2025',
+    title: 'former à l’IA',
+    text: 'Depuis cette date, les entreprises qui utilisent des outils d’IA doivent en assurer la maîtrise par leurs équipes (article 4 du règlement sur l’IA).',
+    source: { label: 'Règlement sur l’IA sur EUR-Lex', href: 'https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R1689' },
+  },
+];
+
+// Questions fréquentes : affichées sur la page et lues par les moteurs de recherche (FAQPage)
+const FAQ = [
+  {
+    q: 'Mon entreprise doit-elle désigner un DPO ?',
+    a: 'Oui si c’est un organisme public, ou si son activité principale la conduit à suivre des personnes de façon régulière et systématique à grande échelle, ou à traiter à grande échelle des données sensibles (article 37 du RGPD). Sinon, la désignation est facultative, mais le RGPD s’applique quand même : registre des traitements, information des personnes, sécurité des données.',
+  },
+  {
+    q: 'Quelle différence entre la mise en conformité et le DPO externalisé ?',
+    a: 'La mise en conformité est un forfait : état des lieux, registre, procédures et plan d’action. Le DPO externalisé est un abonnement : Equimarge est désignée auprès de la CNIL et tient votre conformité à jour toute l’année, demandes des personnes et incidents compris.',
+  },
+  {
+    q: 'Combien coûte une mission ?',
+    a: 'Le prix dépend du nombre de traitements, de sites et de salariés concernés. Après un premier échange, vous recevez un devis écrit sous 48 heures ouvrées. La demande ne vous engage pas.',
+  },
+  {
+    q: 'Êtes-vous avocats ?',
+    a: 'Non. Nos missions relèvent de l’audit et de l’accompagnement : elles ne constituent pas des consultations juridiques. Quand une question demande l’avis d’un avocat, nous vous le disons.',
+  },
+  {
+    q: 'Où sont conservés mes documents ?',
+    a: 'Dans votre dossier en ligne, sur des serveurs situés dans l’Union européenne. Seuls vous et Equimarge y avez accès, par des liens temporaires.',
+  },
+];
 
 const STEPS = [
   { n: '1', title: 'Premier échange', text: 'Par téléphone ou en visio, nous faisons le point sur votre activité, vos données et vos obligations.' },
@@ -57,7 +110,12 @@ export default function Home() {
   // Fiche lue par Google pour afficher le nom du site et de l'entreprise dans les résultats
   const jsonLd = [
     { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Equimarge', url: `${base}/`, inLanguage: 'fr-FR' },
-    { '@context': 'https://schema.org', '@type': 'Organization', name: 'Equimarge', url: `${base}/`, logo: `${base}/icon.svg`, email: 'contact@equimarge.fr' },
+    { '@context': 'https://schema.org', '@type': 'Organization', name: 'Equimarge', url: `${base}/`, logo: `${base}/icon.svg`, email: CONTACT_EMAIL },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: FAQ.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    },
   ];
 
   const [rgpd, dpo, ...secondary] = PRESTATIONS;
@@ -116,6 +174,23 @@ export default function Home() {
 
       <section className="section">
         <div className="section-head">
+          <h2>Ce que la loi impose</h2>
+          <p>Les repères essentiels, tirés des textes officiels.</p>
+        </div>
+        <ul className="rules">
+          {RULES.map((r) => (
+            <li key={r.figure} className="rule">
+              <span className="rule-figure">{r.figure}</span>
+              <h3>{r.title}</h3>
+              <p className="note">{r.text}</p>
+              <a className="rule-source" href={r.source.href} target="_blank" rel="noopener noreferrer">{r.source.label}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="section">
+        <div className="section-head">
           <h2>Comment se passe une mission</h2>
         </div>
         <ol className="steps4">
@@ -143,9 +218,23 @@ export default function Home() {
             juridiques : quand une question demande l’avis d’un avocat, nous vous le disons.
           </p>
           <p>
-            Pour un premier échange, écrivez à <a href="mailto:contact@equimarge.fr">contact@equimarge.fr</a> ou appelez
-            le <a href="tel:+33766557340">07 66 55 73 40</a>.
+            Pour un premier échange, écrivez à <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a> ou appelez
+            le <a href={CONTACT_TEL}>{CONTACT_PHONE}</a>.
           </p>
+        </div>
+      </section>
+
+      <section className="section" id="questions">
+        <div className="section-head">
+          <h2>Questions fréquentes</h2>
+        </div>
+        <div className="faq">
+          {FAQ.map(({ q, a }) => (
+            <details key={q}>
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))}
         </div>
       </section>
 

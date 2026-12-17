@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE, CONTACT_TEL } from '@/lib/contact';
 
 export const metadata = {
   title: 'Assistance | Equimarge',
@@ -13,7 +14,7 @@ export default function Page() {
       <h1>Assistance</h1>
       <p>
         Une question sur votre espace client ou sur l’application iPhone Equimarge ? Écrivez à{' '}
-        <a href="mailto:contact@equimarge.fr">contact@equimarge.fr</a> ou appelez le <a href="tel:+33766557340">07 66 55 73 40</a>.
+        <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a> ou appelez le <a href={CONTACT_TEL}>{CONTACT_PHONE}</a>.
         Nous répondons en général sous 24 heures ouvrées.
       </p>
 

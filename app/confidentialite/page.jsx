@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ADDRESS, CONTACT_EMAIL, CONTACT_MAILTO } from '@/lib/contact';
 
 export const metadata = {
   title: 'Confidentialité | Equimarge',
@@ -11,10 +12,10 @@ export default function Page() {
   return (
     <article className="legal">
       <h1>Politique de confidentialité</h1>
-      <p className="note">Dernière mise à jour : 14 novembre 2026</p>
+      <p className="note">Dernière mise à jour : 18 décembre 2026</p>
 
       <h2>Responsable du traitement</h2>
-      <p>Equimarge (SASU en cours de constitution), représentée par son président Ousmane DONZO, 1 rue du Bocage, 93450 L'Île-Saint-Denis, France. Contact : contact@equimarge.fr.</p>
+      <p>Equimarge (SASU en cours de constitution), représentée par son président Ousmane DONZO, {ADDRESS}, France. Contact : <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>.</p>
 
       <h2>Données collectées, finalités et bases légales</h2>
       <ul>
@@ -82,9 +83,9 @@ export default function Page() {
         Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, de portabilité et
         d'opposition, notamment à la prospection, à tout moment et sans avoir à vous justifier. Vous pouvez aussi définir
         des directives sur le sort de vos données après votre décès. Vous supprimez vous-même votre compte depuis la page
-        « Mon compte » du site ou de l'application. Pour exercer vos autres droits, écrivez à contact@equimarge.fr ; nous
-        répondons sous un mois. Vous pouvez aussi saisir la CNIL
-        (www.cnil.fr).
+        « Mon compte » du site ou de l'application. Pour exercer vos autres droits, écrivez à <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a> ;
+        nous répondons sous un mois. Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une
+        réclamation à la CNIL (<a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener noreferrer">www.cnil.fr/fr/plaintes</a>).
       </p>
 
       <h2>Cookies</h2>

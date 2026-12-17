@@ -71,9 +71,9 @@ main.wrap { flex: 1; padding-top: 40px; padding-bottom: 80px; }
   -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%);
   border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); transition: border-color .2s;
 }
-.header-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: 68px; transition: min-height .25s cubic-bezier(.2, .7, .2, 1); }
-/* L'en-tête se resserre et son filet se renforce dès que la page défile */
-[data-scrolled] .header-inner { min-height: 54px; }
+/* Hauteur fixe : un en-tête qui se resserre au défilement fait remonter toute la page d'un coup.
+   Seul son filet se renforce quand la page a défilé, ce qui ne déplace rien. */
+.header-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: 64px; }
 [data-scrolled] .site-header { border-bottom-color: var(--line-strong); }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 1.3rem; color: var(--fg); text-decoration: none; }
 .brand svg { flex: none; }
@@ -141,18 +141,30 @@ main.wrap { flex: 1; padding-top: 40px; padding-bottom: 80px; }
 
 /* ---------- Pied de page ---------- */
 .site-footer { border-top: 1px solid var(--line); background: var(--surface-2); }
-.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 24px; padding-top: 36px; padding-bottom: 28px; }
-.footer-inner p { margin: 10px 0 0; color: var(--muted); font-size: .9rem; }
-.footer-links { display: flex; flex-wrap: wrap; gap: 10px 24px; }
-.footer-links a { color: var(--muted); text-decoration: none; font-size: .9rem; }
-.footer-links a:hover { color: var(--fg); }
-/* Écrans tactiles : des liens d'au moins 44 px de haut (au lieu de 23 px), sans changer l'espacement visible */
+/* Quatre colonnes : présentation, offres, ressources, contact */
+.footer-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 28px 40px; padding-top: 44px; padding-bottom: 32px; }
+.footer-about p { margin: 12px 0 0; max-width: 36ch; color: var(--muted); font-size: .9rem; }
+.footer-about .footer-legal { font-size: .82rem; }
+.footer-col { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.footer-col h2 { margin: 0 0 4px; font-family: var(--body); font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--fg); }
+.footer-col a, .footer-links a { color: var(--muted); text-decoration: none; font-size: .9rem; overflow-wrap: anywhere; }
+.footer-col a:hover, .footer-links a:hover { color: var(--fg); text-decoration: underline; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-left: auto; }
+@media (max-width: 900px) { .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .footer-about { grid-column: 1 / -1; } }
+@media (max-width: 480px) { .footer-grid { grid-template-columns: minmax(0, 1fr); } .footer-links { margin-left: 0; } }
+/* Écrans tactiles : des liens d'au moins 44 px de haut, sans changer l'espacement visible */
 @media (max-width: 760px), (pointer: coarse) {
+  .footer-col { gap: 0; }
+  .footer-col a, .footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
   .footer-links { row-gap: 0; }
-  .footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
   .theme-toggle { min-height: 44px; }
 }
 .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 16px; border-top: 1px solid var(--line); padding: 16px 0 28px; font-size: .82rem; color: var(--muted); }
+.footer-bottom .footer-links a { font-size: .82rem; }
+/* Bouton « Demander un devis » de l'en-tête : grands écrans seulement (sur téléphone, il est dans le menu et la page) */
+/* Sélecteur à deux classes : il doit l'emporter sur .btn, déclaré plus bas dans ce fichier */
+.nav-actions .header-cta { display: none; }
+@media (min-width: 1000px) { .nav-actions .header-cta { display: inline-flex; } }
 .theme-toggle { padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: transparent; font: inherit; font-weight: 500; color: var(--fg); cursor: pointer; }
 .theme-toggle:hover { border-color: var(--fg); }
 
@@ -370,6 +382,15 @@ section[id] { scroll-margin-top: 88px; }
   .steps4 > .feature { grid-template-columns: 2rem minmax(0, 1fr); }
   .steps4 .note { grid-column: 2; }
 }
+/* Ce que la loi impose : un chiffre clé, ce qu'il veut dire, la source officielle */
+.rules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.rule { display: flex; flex-direction: column; gap: 6px; padding: 22px 20px; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: var(--radius); }
+.rule-figure { font-family: var(--display); font-weight: 700; font-size: clamp(1.7rem, 3vw, 2.1rem); line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.rule h3 { margin: 0; }
+.rule .note { margin: 0 0 10px; }
+.rule-source { margin-top: auto; font-size: .85rem; font-weight: 600; text-underline-offset: 3px; }
+@media (max-width: 1000px) { .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .rules { grid-template-columns: minmax(0, 1fr); } }
 /* Liste de liens vers les autres services */
 .linklist { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line-strong); }
 .linklist a { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 4px 24px; align-items: baseline; padding: 18px 0; border-top: 1px solid var(--line-strong); color: inherit; text-decoration: none; }
@@ -456,15 +477,16 @@ section[id] { scroll-margin-top: 88px; }
 .legal .clause { padding: 14px 18px; border: 2px solid var(--fg); border-radius: var(--radius); }
 
 /* ---------- Mouvement ---------- */
-/* Les blocs des pages publiques montent en place quand ils entrent dans l'écran (attribut posé par components/Motion.jsx).
-   Les barres de l'exemple de dossier se remplissent au chargement. */
-[data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s cubic-bezier(.2, .7, .2, 1); }
-[data-reveal="in"] { opacity: 1; transform: none; }
-.preview-row .fill { transform-origin: left; animation: fill .9s cubic-bezier(.2, .7, .2, 1) .15s both; }
-@keyframes fill { from { transform: scaleX(0); } }
-.btn:active { transform: translateY(1px); }
+/* Rien ne bouge de lui-même : pas d'apparition au défilement, pas de barre qui se remplit, pas de bouton qui s'enfonce.
+   Seuls les changements de couleur au survol et l'ouverture du menu, demandés par le visiteur, sont animés. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* iPhone et iPad : Safari agrandit la page dès qu'on touche un champ écrit en moins de 16 px, et l'écran reste
+   décalé. Tous les champs passent donc à 16 px sur les écrans tactiles, quel que soit leur style ailleurs. */
+@media (pointer: coarse), (max-width: 760px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea { font-size: 16px !important; }
 }
 
 /* Empêche les tableaux larges d'élargir la page sur téléphone.
@@ -506,6 +528,9 @@ html, body { overflow-x: clip; }
 .segmented.four button { padding: 8px 4px; font-size: .82rem; }
 .segmented .count { display: inline-block; min-width: 18px; margin-left: 2px; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
 .ws-filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.ws-list-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ws-list-tools .note { margin: 0; }
+.link-btn:disabled { opacity: .5; cursor: not-allowed; text-decoration: none; }
 .search { display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--muted); }
 .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
 .search input { flex: 1; min-width: 0; padding: 8px 0; border: 0; outline: 0; background: none; font: inherit; font-size: .88rem; color: var(--fg); }
@@ -815,6 +840,12 @@ tr.muted td { opacity: .5; }
 .contact-direct { display: flex; flex-wrap: wrap; gap: 16px 48px; padding: 20px 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
 .contact-direct > div { display: grid; gap: 4px; }
 .contact-direct a, .contact-direct span:not(.eyebrow) { font-weight: 600; font-size: 1.05rem; }
+
+/* Accueil de l'espace client : interlocuteur et moyens de contact */
+.contact-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
+.contact-card > div:first-child { flex: 1 1 320px; min-width: 0; }
+.contact-card h2 { margin: 0 0 6px; }
+.contact-card .btn { overflow-wrap: anywhere; }
 
 /* Accueil de l'espace client : liste des choses à faire */
 .todo-list { list-style: none; margin: 0; padding: 0; display: grid; }

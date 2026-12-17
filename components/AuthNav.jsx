@@ -35,7 +35,7 @@ export default function AuthNav() {
             <span className="hide-sm">Se déconnecter</span>
           </button>
         </form>
-        <Link href={admin ? '/admin' : '/tableau-de-bord'} className="btn sm">
+        <Link href={admin ? '/admin' : '/tableau-de-bord'} className="btn ghost sm">
           {admin ? 'Poste de travail' : 'Mon espace'}
         </Link>
       </>
@@ -44,7 +44,7 @@ export default function AuthNav() {
 
   // Tant que l'état n'est pas connu, le bouton garde sa place sans s'afficher
   return (
-    <Link href="/connexion" className="btn sm" style={user === undefined ? { visibility: 'hidden' } : undefined}>
+    <Link href="/connexion" className="btn ghost sm" style={user === undefined ? { visibility: 'hidden' } : undefined}>
       Se connecter
     </Link>
   );

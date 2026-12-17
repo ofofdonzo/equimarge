@@ -80,11 +80,12 @@ export const AUTOMATION = [
   },
 ];
 
-// Pôle de chaque demande, d'après sa formule (utilisé par le poste de travail)
+// Pôle de chaque demande, d'après sa formule (utilisé par le poste de travail).
+// « Autre » : demandes reçues avant le recentrage du site sur la conformité (anciennes formules).
 export function poleOf(offer) {
   if (offer === COMPLIANCE_OFFER) return 'Conformité';
   if (offer === AUTOMATION_OFFER) return 'Automatisation';
-  return 'Marges';
+  return 'Autre';
 }
 
 export const SECTORS = [

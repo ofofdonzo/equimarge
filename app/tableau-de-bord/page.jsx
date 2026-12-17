@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import SpaceNav from '@/components/SpaceNav';
 import { isMission, QUESTIONS } from '@/lib/conformite.mjs';
+import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE, CONTACT_TEL } from '@/lib/contact';
 
 export const metadata = { title: 'Mon espace | Equimarge', robots: { index: false } };
 export const dynamic = 'force-dynamic';
@@ -143,6 +144,21 @@ export default async function Page() {
           </p>
         </section>
       </div>
+
+      <section className="panel callout contact-card">
+        <div>
+          <h2>Votre interlocuteur</h2>
+          <p className="note" style={{ margin: 0 }}>
+            Ousmane Donzo suit votre dossier du premier échange à la livraison des documents.
+            {mission ? ' Pendant la mission, le plus simple est la messagerie de votre dossier.' : ''}
+          </p>
+        </div>
+        <div className="row">
+          {mission && <Link className="btn sm" href={`${DOSSIER}?onglet=messages`}>Écrire dans mon dossier</Link>}
+          <a className={'btn sm' + (mission ? ' ghost' : '')} href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
+          <a className="btn ghost sm" href={CONTACT_TEL}>{CONTACT_PHONE}</a>
+        </div>
+      </section>
     </div>
   );
 }

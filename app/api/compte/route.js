@@ -3,6 +3,7 @@ import { createClient as createAdminClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from '@/lib/supabase/config';
 import { bearerToken, corsHeaders, originAllowed } from '@/lib/app-origin.mjs';
+import { CONTACT_EMAIL } from '@/lib/contact';
 
 // Suppression du compte par son titulaire, depuis le site (cookie de session) ou l'application
 // (en-tête Authorization). Exigée par l'App Store (règle 5.1.1 v) et par le RGPD (droit à l'effacement).
@@ -41,7 +42,7 @@ export async function DELETE(request) {
   const user = await currentUser(request);
   if (!user) return json({ error: 'Connexion requise' }, 401, origin);
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!key) return json({ error: 'Suppression indisponible pour le moment. Écrivez à contact@equimarge.fr.' }, 503, origin);
+  if (!key) return json({ error: `Suppression indisponible pour le moment. Écrivez à ${CONTACT_EMAIL}.` }, 503, origin);
 
   const db = createAdminClient(SUPABASE_URL, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: admin } = await db.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();

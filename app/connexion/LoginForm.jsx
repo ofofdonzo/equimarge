@@ -11,21 +11,32 @@ const MESSAGES = {
   'User already registered': 'Un compte existe déjà avec cet e-mail. Connectez-vous.',
 };
 
-export default function LoginForm() {
-  const router = useRouter();
+// Lit les paramètres de l'adresse et les passe au formulaire. Rendu dans le navigateur seulement (useSearchParams) :
+// la page affiche d'ici là le formulaire par défaut, de même taille (voir page.jsx).
+export function LoginFormFromUrl() {
   const params = useSearchParams();
-  const [mode, setMode] = useState(params.get('mode') === 'inscription' ? 'signup' : 'login');
+  return (
+    <LoginForm
+      initialMode={params.get('mode') === 'inscription' ? 'signup' : 'login'}
+      linkExpired={params.get('erreur') === 'lien'}
+      suite={params.get('suite') || ''}
+    />
+  );
+}
+
+export default function LoginForm({ initialMode = 'login', linkExpired = false, suite = '' }) {
+  const router = useRouter();
+  const [mode, setMode] = useState(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(
-    params.get('erreur') === 'lien'
+    linkExpired
       ? 'Ce lien de confirmation a expiré ou a déjà été utilisé. Connectez-vous, ou créez à nouveau votre espace pour recevoir un nouveau lien.'
       : ''
   );
   const [info, setInfo] = useState('');
   // N'accepte qu'un chemin interne, pour éviter une redirection vers un autre site
-  const suite = params.get('suite') || '';
   const next = suite.startsWith('/') && !suite.startsWith('//') && !suite.startsWith('/\\') ? suite : '/tableau-de-bord';
 
   async function submit(e) {

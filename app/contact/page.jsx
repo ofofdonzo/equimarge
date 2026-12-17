@@ -40,7 +40,7 @@ export default async function Page(props) {
         </div>
         <div>
           <span className="eyebrow">Adresse</span>
-          <span>Paris</span>
+          <span>1 rue du Bocage, 93450 L'Île-Saint-Denis</span>
         </div>
       </div>
 

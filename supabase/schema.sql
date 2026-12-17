@@ -358,6 +358,22 @@ create trigger dossiers_touch before update on public.dossiers
 alter table public.diagnostic_requests add column if not exists dossier_id uuid references public.dossiers(id) on delete set null;
 create index if not exists diag_dossier_idx on public.diagnostic_requests(dossier_id);
 
+-- Un visiteur ne rattache pas lui-même sa demande à un dossier : seul le poste de travail le fait
+-- (cette version de la règle remplace celle définie plus haut, avant l'ajout de la colonne)
+drop policy if exists "envoyer une demande" on public.diagnostic_requests;
+create policy "envoyer une demande" on public.diagnostic_requests
+  for insert to anon, authenticated
+  with check (
+    (user_id is null or user_id = (select auth.uid()))
+    and status = 'Nouvelle'
+    and dossier_id is null
+    and coalesce(char_length(sector), 0) <= 100
+    and coalesce(char_length(revenue_band), 0) <= 100
+    and coalesce(char_length(phone), 0) <= 40
+    and coalesce(char_length(availability), 0) <= 200
+    and char_length(email) <= 320
+  );
+
 create or replace function public.can_access_dossier(d uuid)
 returns boolean
 language sql

@@ -146,6 +146,12 @@ main.wrap { flex: 1; padding-top: 40px; padding-bottom: 80px; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 10px 24px; }
 .footer-links a { color: var(--muted); text-decoration: none; font-size: .9rem; }
 .footer-links a:hover { color: var(--fg); }
+/* Écrans tactiles : des liens d'au moins 44 px de haut (au lieu de 23 px), sans changer l'espacement visible */
+@media (max-width: 760px), (pointer: coarse) {
+  .footer-links { row-gap: 0; }
+  .footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
+  .theme-toggle { min-height: 44px; }
+}
 .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 16px; border-top: 1px solid var(--line); padding: 16px 0 28px; font-size: .82rem; color: var(--muted); }
 .theme-toggle { padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: transparent; font: inherit; font-weight: 500; color: var(--fg); cursor: pointer; }
 .theme-toggle:hover { border-color: var(--fg); }
@@ -283,7 +289,8 @@ td.num { font-weight: 600; font-size: .92rem; }
   transition: border-color .15s, box-shadow .15s;
 }
 .offer:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); box-shadow: var(--shadow); }
-.offer input { position: absolute; opacity: 0; pointer-events: none; }
+/* La case native, invisible, couvre toute la carte : c'est la carte entière qui se touche (au lieu d'une case de 13 px) */
+.offer input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .offer::after { content: ''; position: absolute; top: 20px; right: 20px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface); transition: border-color .15s, background-color .15s, box-shadow .15s; }
 .offer.selected { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), var(--shadow); }
 .offer.selected::after { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 4px var(--solid); }
@@ -445,6 +452,8 @@ section[id] { scroll-margin-top: 88px; }
 .legal { max-width: 780px; margin: 0 auto; padding: clamp(22px, 5vw, 48px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
 .legal h2 { margin-top: 32px; font-size: 1.15rem; }
 .legal ul { display: grid; gap: 8px; padding-left: 20px; }
+/* Clause qui doit être « très apparente » (clause attributive de compétence, art. 48 CPC) */
+.legal .clause { padding: 14px 18px; border: 2px solid var(--fg); border-radius: var(--radius); }
 
 /* ---------- Mouvement ---------- */
 /* Les blocs des pages publiques montent en place quand ils entrent dans l'écran (attribut posé par components/Motion.jsx).

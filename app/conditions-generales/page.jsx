@@ -1,6 +1,11 @@
 import Link from 'next/link';
 
-export const metadata = { title: 'Conditions générales | Equimarge', alternates: { canonical: '/conditions-generales' } };
+export const metadata = {
+  title: 'Conditions générales | Equimarge',
+  description:
+    "Conditions générales d'Equimarge entre professionnels : espace client gratuit, devis, prix et paiement, confidentialité, responsabilité et litiges.",
+  alternates: { canonical: '/conditions-generales' },
+};
 
 // Conditions générales d'utilisation de l'espace gratuit et de vente des prestations, entre professionnels.
 // Modèle à faire relire avant la première vente, puis à compléter après l'immatriculation (voir mentions légales).
@@ -8,7 +13,7 @@ export default function Page() {
   return (
     <article className="legal">
       <h1>Conditions générales</h1>
-      <p className="note">Dernière mise à jour : 14 novembre 2026</p>
+      <p className="note">Dernière mise à jour : 17 décembre 2026</p>
 
       <h2>1. Objet</h2>
       <p>
@@ -76,8 +81,21 @@ export default function Page() {
       <h2>8. Droit applicable et litiges</h2>
       <p>
         Ces conditions sont soumises au droit français. En cas de différend, les parties recherchent d'abord une solution
-        amiable ; à défaut, le litige est porté devant les tribunaux du ressort de la cour d'appel de Paris, sauf règle
-        impérative contraire.
+        amiable.
+      </p>
+      {/* Clause attributive de compétence : valable seulement entre commerçants et si elle est « spécifiée de façon
+          très apparente » (art. 48 du Code de procédure civile), d'où le cadre et le gras. Le devis signé doit y renvoyer. */}
+      <p className="clause">
+        <strong>
+          Attribution de compétence. Lorsque le client a contracté en qualité de commerçant, tout litige relatif à la
+          formation, à l'interprétation, à l'exécution ou à la fin des présentes conditions et des devis qui s'y réfèrent
+          relève de la compétence exclusive du tribunal de commerce de Bobigny, dans le ressort duquel se trouve le siège
+          d'Equimarge, y compris en référé, en cas d'appel en garantie ou de pluralité de défendeurs.
+        </strong>
+      </p>
+      <p>
+        Dans les autres cas, notamment lorsque le client est une association, un organisme public ou un professionnel
+        non commerçant, le litige est porté devant la juridiction compétente selon les règles de droit commun.
       </p>
     </article>
   );

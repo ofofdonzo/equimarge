@@ -27,7 +27,7 @@
     "node": ">=20.9"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.6.0",
+    "@capacitor/cli": "8.7.1",
     "@capacitor/ios": "8.6.0",
     "@netlify/plugin-nextjs": "5.16.6",
     "esbuild": "0.28.2",

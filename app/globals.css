@@ -162,8 +162,9 @@ main.wrap { flex: 1; padding-top: 40px; padding-bottom: 80px; }
 .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 16px; border-top: 1px solid var(--line); padding: 16px 0 28px; font-size: .82rem; color: var(--muted); }
 .footer-bottom .footer-links a { font-size: .82rem; }
 /* Bouton « Demander un devis » de l'en-tête : grands écrans seulement (sur téléphone, il est dans le menu et la page) */
-.header-cta { display: none; }
-@media (min-width: 1000px) { .header-cta { display: inline-flex; } }
+/* Sélecteur à deux classes : il doit l'emporter sur .btn, déclaré plus bas dans ce fichier */
+.nav-actions .header-cta { display: none; }
+@media (min-width: 1000px) { .nav-actions .header-cta { display: inline-flex; } }
 .theme-toggle { padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: transparent; font: inherit; font-weight: 500; color: var(--fg); cursor: pointer; }
 .theme-toggle:hover { border-color: var(--fg); }
 

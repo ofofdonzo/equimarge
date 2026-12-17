@@ -1265,4 +1265,4 @@ grant execute on function public.register_device(text, text) to authenticated, s
 
 -- 10. Vous déclarer administrateur (à faire APRÈS avoir créé votre compte sur le site)
 -- Remplacez l'e-mail puis exécutez cette ligne seule :
--- insert into public.admins (user_id) select id from auth.users where email = 'contact@equimarge.fr';
+-- insert into public.admins (user_id) select id from auth.users where email = 'votre.adresse@exemple.fr';

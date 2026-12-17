@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE, CONTACT_TEL } from '@/lib/contact';
 
 export const metadata = {
   title: 'Mentions légales | Equimarge',
@@ -19,8 +20,8 @@ export default function Page() {
         Président : Ousmane DONZO<br />
         Siège social : 1 rue du Bocage, 93450 L'Île-Saint-Denis, France<br />
         SIREN : en cours d'attribution<br />
-        Téléphone : <a href="tel:+33766557340">07 66 55 73 40</a><br />
-        Contact : <a href="mailto:contact@equimarge.fr">contact@equimarge.fr</a>
+        Téléphone : <a href={CONTACT_TEL}>{CONTACT_PHONE}</a><br />
+        Contact : <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
       </p>
       <h2>Directeur de la publication</h2>
       <p>Ousmane DONZO, président</p>

@@ -30,4 +30,4 @@ The app is free and sells no digital content. The consulting service itself is q
 performed by the consultant outside the app (guideline 3.1.3(e)). Sign in uses our own account system only
 (email and password), so Sign in with Apple is not required (guideline 4.8).
 
-Contact during review: contact@equimarge.fr — +33 7 66 55 73 40
+Contact during review: ofofdonzo@gmail.com — +33 7 66 55 73 40

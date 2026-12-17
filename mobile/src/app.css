@@ -1,12 +1,18 @@
-/* Application mobile : complète app/globals.css (partagé avec le site). Polices du système (SF Pro sur iPhone). */
+/* Application mobile : complète app/globals.css (partagé avec le site). Polices du système de l'iPhone :
+   SF Pro pour le texte, New York (serif) pour les titres, comme la police à empattements des titres du site.
+   Ces deux variables sont celles qu'attend globals.css : avec d'autres noms, elles restaient vides et
+   l'application s'affichait dans la police par défaut (Times). */
 :root {
-  --font-inter: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-  --font-jakarta: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  --font-franklin: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font-serif: ui-serif, "New York", Georgia, serif;
 }
 html, body { background: var(--bg); -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
-body { margin: 0; overscroll-behavior-y: none; }
+/* Pas de rebond élastique en haut et en bas de l'écran : c'est la page (html) qui défile, pas body */
+html, body { margin: 0; overscroll-behavior: none; }
 h1 { font-size: 1.55rem; line-height: 1.2; letter-spacing: -.02em; }
-input, textarea, select { font-size: 16px; } /* évite le zoom automatique de Safari */
+/* Évite le zoom automatique de Safari sur les champs. Les styles du site (.field input…) sont plus précis
+   que « input » : sans !important, ils ramenaient les champs à 15 px et l'écran s'agrandissait. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select { font-size: 16px !important; }
 
 .app-header {
   position: sticky; top: 0; z-index: 30;

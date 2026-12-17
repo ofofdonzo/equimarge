@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { COMPLIANCE_OFFER, PRESTATIONS, PRESTATION_UNSURE, SECTORS, REVENUE_BANDS } from '@/components/offers';
 import { Check } from '@/components/icons';
+import { CONTACT_EMAIL } from '@/lib/contact';
 
 // Le formulaire de demande de devis du site (page /contact). Le visiteur choisit une ou plusieurs offres ;
 // la demande est enregistrée avec la formule « Conformité » et les offres choisies dans `topics`.
@@ -66,8 +67,8 @@ export default function RequestForm({ userId, defaultEmail, defaultTopics = [] }
     });
     setBusy(false);
     if (error?.message?.includes('trop_de_demandes'))
-      return setError('Plusieurs demandes ont déjà été envoyées récemment. Réessayez dans une heure, ou écrivez à contact@equimarge.fr.');
-    if (error) return setError("L'envoi a échoué. Réessayez, ou écrivez directement à contact@equimarge.fr.");
+      return setError(`Plusieurs demandes ont déjà été envoyées récemment. Réessayez dans une heure, ou écrivez à ${CONTACT_EMAIL}.`);
+    if (error) return setError(`L'envoi a échoué. Réessayez, ou écrivez directement à ${CONTACT_EMAIL}.`);
     setDone(true);
   }
 

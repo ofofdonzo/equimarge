@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { AUTOMATION, COMPLIANCE, STATUSES, poleOf } from '@/components/offers';
+import { CONTACT_EMAIL, CONTACT_PHONE } from '@/lib/contact';
+import { buildXlsx } from '@/lib/xlsx.mjs';
 import Alerts, { showLocalNotification } from './Alerts';
 import {
   Alert, ArrowLeft, Calendar, Check, Clock, Copy, External, Mail, Phone, Search, Wallet,
@@ -17,7 +19,7 @@ const VIEWS = [
   { key: 'won', label: 'Gagnées', test: (r) => r.status === 'Gagnée' },
   { key: 'all', label: 'Toutes', test: () => true },
 ];
-const POLES = ['Tous', 'Marges', 'Conformité', 'Automatisation'];
+const POLES = ['Tous', 'Conformité', 'Automatisation', 'Autre'];
 const OPEN = (r) => r.status !== 'Gagnée' && r.status !== 'Perdue';
 
 const euros = (n) =>
@@ -35,33 +37,82 @@ function ago(iso) {
 }
 
 function subjectOf(r) {
-  const pole = poleOf(r.offer);
-  if (pole === 'Marges') return `diagnostic de marge ${r.offer}`;
-  if (pole === 'Automatisation') return "devis d'automatisation";
+  if (poleOf(r.offer) === 'Automatisation') return "devis d'automatisation";
   return 'devis de mise en conformité';
 }
 
-function replyMailto(r) {
-  const what = subjectOf(r) + (r.topics?.length ? ` (${r.topics.join(', ')})` : '');
-  const body = [
-    `Bonjour ${r.contact_name},`,
-    '',
-    `Merci pour votre demande de ${what} pour ${r.company}.`,
-    '',
-    'Pour bien comprendre votre situation, je vous propose un premier échange de 30 minutes, par téléphone ou en visio.' +
-      (r.availability ? ` Vous avez indiqué être disponible « ${r.availability} » : quel créneau vous conviendrait ?` : ' Quels créneaux vous conviendraient cette semaine ?'),
-    '',
-    'Bien cordialement,',
-    '',
-    'Equimarge',
-    'contact@equimarge.fr',
-  ].join('\n');
-  return `mailto:${r.email}?subject=${encodeURIComponent(`Equimarge : votre demande de ${subjectOf(r)}`)}&body=${encodeURIComponent(body)}`;
+const SIGNATURE = ['Bien cordialement,', '', 'Ousmane Donzo', 'Equimarge, conformité RGPD et DPO externalisé', CONTACT_PHONE, CONTACT_EMAIL];
+
+// Messages prêts à envoyer depuis la fiche : premier contact, envoi du devis, relance.
+// Ils s'ouvrent dans la messagerie de l'ordinateur ou du téléphone : rien ne part sans relecture.
+const MAILS = {
+  premier: {
+    label: 'Répondre',
+    subject: (r) => `Equimarge : votre demande de ${subjectOf(r)}`,
+    body: (r) => [
+      `Merci pour votre demande de ${subjectOf(r)}${r.topics?.length ? ` (${r.topics.join(', ')})` : ''} pour ${r.company}.`,
+      '',
+      'Pour bien comprendre votre situation, je vous propose un premier échange de 30 minutes, par téléphone ou en visio.' +
+        (r.availability ? ` Vous avez indiqué être disponible « ${r.availability} » : quel créneau vous conviendrait ?` : ' Quels créneaux vous conviendraient cette semaine ?'),
+    ],
+  },
+  devis: {
+    label: 'Envoyer le devis',
+    subject: (r) => `Equimarge : devis pour ${r.company}`,
+    body: (r, t) => [
+      `Suite à notre échange, vous trouverez ci-joint notre devis pour ${r.company}${t?.amount ? `, d'un montant de ${euros(t.amount)} HT` : ''}.`,
+      '',
+      'Il précise le contenu de la mission, son calendrier et les documents que nous vous remettrons. Pour l’accepter, il suffit de nous le renvoyer signé : nous ouvrons alors votre dossier en ligne et la mission démarre.',
+      '',
+      'Je reste à votre disposition pour toute question.',
+    ],
+  },
+  relance: {
+    label: 'Relancer',
+    subject: (r) => `Equimarge : suite de votre demande pour ${r.company}`,
+    body: () => [
+      'Je reviens vers vous au sujet de notre proposition. Avez-vous pu en prendre connaissance ?',
+      '',
+      'Si vous avez des questions ou souhaitez adapter le périmètre de la mission, je vous propose d’en parler de vive voix : quel moment vous conviendrait ?',
+    ],
+  },
+};
+
+function mailto(kind, r, t) {
+  const m = MAILS[kind];
+  const body = [`Bonjour ${r.contact_name},`, '', ...m.body(r, t), '', ...SIGNATURE].join('\n');
+  return `mailto:${r.email}?subject=${encodeURIComponent(m.subject(r))}&body=${encodeURIComponent(body)}`;
+}
+
+// Classeur Excel des demandes affichées (filtres appliqués) : suivi commercial, comptabilité, archives
+function exportRequests(list, tracking) {
+  const rows = [
+    ['Reçue le', 'Entreprise', 'SIREN', 'Contact', 'E-mail', 'Téléphone', 'Pôle', 'Domaines', 'Statut', 'Devis (€ HT)', 'Prochaine action', 'Pour le', 'Secteur', "Chiffre d'affaires", 'Message'],
+    ...list.map((r) => {
+      const t = tracking[r.id] || {};
+      return [
+        new Date(r.created_at).toLocaleDateString('sv-SE'), r.company, r.siren || '', r.contact_name, r.email, r.phone || '',
+        poleOf(r.offer), (r.topics || []).join(', '), r.status, t.amount === null || t.amount === undefined ? '' : Number(t.amount),
+        t.next_action || '', t.next_action_at || '', r.sector || '', r.revenue_band || '', r.message || '',
+      ];
+    }),
+  ];
+  const blob = new Blob([buildXlsx([{ name: 'Demandes', widths: [11, 28, 11, 22, 28, 15, 13, 34, 13, 12, 30, 11, 24, 16, 60], rows }])], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `demandes-equimarge-${today()}.xlsx`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function briefForClaude(r, t, notes) {
   return [
-    "Aide-moi à traiter cette demande reçue sur le site d'Equimarge (diagnostic de marge, conformité, automatisation par agents IA pour PME).",
+    "Aide-moi à traiter cette demande reçue sur le site d'Equimarge (mise en conformité RGPD, DPO externalisé, conformité IA et anti-blanchiment pour PME).",
     "Propose-moi : 1) une réponse e-mail courte et personnalisée, 2) les questions à poser lors du premier appel, 3) une fourchette de devis argumentée si c'est pertinent.",
     '',
     `Date : ${new Date(r.created_at).toLocaleString('fr-FR')}`,
@@ -102,6 +153,7 @@ export default function Workspace({ initialRequests, initialTracking, initialSel
   const [tracking, setTracking] = useState(() => Object.fromEntries(initialTracking.map((t) => [t.request_id, t])));
   const [view, setView] = useState(initialRequests.some((r) => r.status === 'Nouvelle') ? 'todo' : 'all');
   const [pole, setPole] = useState('Tous');
+  const [dueOnly, setDueOnly] = useState(false);
   const [q, setQ] = useState('');
   const [selected, setSelected] = useState(initialSelected);
   const [live, setLive] = useState(false);
@@ -145,14 +197,16 @@ export default function Workspace({ initialRequests, initialTracking, initialSel
   // ---------- Filtres et indicateurs ----------
   const due = (r) => OPEN(r) && tracking[r.id]?.next_action_at && tracking[r.id].next_action_at <= today();
   const counts = Object.fromEntries(VIEWS.map((v) => [v.key, rows.filter(v.test).length]));
+  const dueCount = rows.filter(due).length;
+  // Filtre « relances » : il se lève de lui-même quand la dernière relance due a été traitée
+  const dueFilter = dueOnly && dueCount > 0;
   const shown = rows.filter((r) => {
-    if (!VIEWS.find((v) => v.key === view).test(r)) return false;
+    if (dueFilter) { if (!due(r)) return false; } else if (!VIEWS.find((v) => v.key === view).test(r)) return false;
     if (pole !== 'Tous' && poleOf(r.offer) !== pole) return false;
     if (!q) return true;
     const hay = `${r.company} ${r.contact_name} ${r.email} ${r.message || ''}`.toLowerCase();
     return hay.includes(q.toLowerCase());
   });
-  const dueCount = rows.filter(due).length;
   const quoted = rows.filter((r) => r.status === 'Devis envoyé').reduce((s, r) => s + Number(tracking[r.id]?.amount || 0), 0);
   const won = rows.filter((r) => r.status === 'Gagnée').reduce((s, r) => s + Number(tracking[r.id]?.amount || 0), 0);
   const current = rows.find((r) => r.id === selected) || null;
@@ -217,7 +271,14 @@ export default function Workspace({ initialRequests, initialTracking, initialSel
 
       <div className="kpis">
         <div className="kpi"><span className="kpi-icon"><Mail size={18} /></span><small>À traiter</small><b>{counts.todo}</b></div>
-        <div className="kpi"><span className="kpi-icon"><Calendar size={18} /></span><small>Relances dues</small><b className={dueCount ? 'neg' : ''}>{dueCount}</b></div>
+        <div className="kpi">
+          <span className="kpi-icon"><Calendar size={18} /></span><small>Relances dues</small><b className={dueCount ? 'neg' : ''}>{dueCount}</b>
+          {dueCount > 0 && (
+            <button type="button" className="link-btn" aria-pressed={dueFilter} onClick={() => setDueOnly(!dueFilter)}>
+              {dueFilter ? 'Afficher toutes les demandes' : 'Voir les relances'}
+            </button>
+          )}
+        </div>
         <div className="kpi"><span className="kpi-icon"><Clock size={18} /></span><small>Devis en attente</small><b>{euros(quoted)}</b></div>
         <div className="kpi"><span className="kpi-icon"><Wallet size={18} /></span><small>Gagné</small><b>{euros(won)}</b></div>
       </div>
@@ -226,7 +287,7 @@ export default function Workspace({ initialRequests, initialTracking, initialSel
         <section className="panel ws-list" aria-label="Demandes">
           <div className="segmented four" role="group" aria-label="Filtrer par état">
             {VIEWS.map((v) => (
-              <button key={v.key} type="button" aria-pressed={view === v.key} onClick={() => setView(v.key)}>
+              <button key={v.key} type="button" aria-pressed={!dueFilter && view === v.key} onClick={() => { setView(v.key); setDueOnly(false); }}>
                 {v.label} <span className="count">{counts[v.key]}</span>
               </button>
             ))}
@@ -239,6 +300,12 @@ export default function Workspace({ initialRequests, initialTracking, initialSel
             <select className="status" value={pole} onChange={(e) => setPole(e.target.value)} aria-label="Filtrer par pôle">
               {POLES.map((p) => <option key={p}>{p}</option>)}
             </select>
+          </div>
+          <div className="ws-list-tools">
+            {dueFilter ? <span className="pill bad">Relances dues seulement</span> : <span className="note">{shown.length} demande{shown.length > 1 ? 's' : ''}</span>}
+            <button type="button" className="link-btn" disabled={!shown.length} onClick={() => exportRequests(shown, tracking)}>
+              Exporter vers Excel
+            </button>
           </div>
 
           {shown.length === 0 ? (
@@ -381,9 +448,17 @@ function RequestCard({ r, t, supabase, setupMissing, onBack, onStatus, onTrackin
       </div>
 
       <div className="row">
-        <a className="btn sm" href={replyMailto(r)} onClick={() => r.status === 'Nouvelle' && onStatus('Contactée')}>
-          <Mail size={16} /> Répondre
+        <a className="btn sm" href={mailto('premier', r, t)} onClick={() => r.status === 'Nouvelle' && onStatus('Contactée')}>
+          <Mail size={16} /> {MAILS.premier.label}
         </a>
+        {OPEN(r) && r.status !== 'Nouvelle' && (
+          <a className="btn ghost sm" href={mailto('devis', r, t)} onClick={() => r.status === 'Contactée' && onStatus('Devis envoyé')}>
+            <Mail size={16} /> {MAILS.devis.label}
+          </a>
+        )}
+        {r.status === 'Devis envoyé' && (
+          <a className="btn ghost sm" href={mailto('relance', r, t)}><Mail size={16} /> {MAILS.relance.label}</a>
+        )}
         {r.phone && <a className="btn ghost sm" href={`tel:${r.phone.replace(/\s/g, '')}`}><Phone size={16} /> Appeler</a>}
         <button type="button" className="btn ghost sm" onClick={copyBrief}>
           {copied ? <><Check size={16} /> Copié</> : <><Copy size={16} /> Copier pour Claude</>}
@@ -393,7 +468,8 @@ function RequestCard({ r, t, supabase, setupMissing, onBack, onStatus, onTrackin
         </select>
       </div>
       <p className="note" style={{ margin: '-8px 0 0' }}>
-        « Répondre » ouvre votre messagerie avec un premier message prêt, et passe la demande en « Contactée ».
+        Chaque bouton ouvre votre messagerie avec un message prêt à relire. « Répondre » passe la demande en
+        « Contactée », « Envoyer le devis » en « Devis envoyé » : joignez le devis avant l’envoi.
       </p>
 
       {err && <p className="err" role="alert">{err}</p>}

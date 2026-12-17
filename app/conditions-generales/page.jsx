@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { CONTACT_EMAIL, CONTACT_MAILTO } from '@/lib/contact';
 
 export const metadata = {
   title: 'Conditions générales | Equimarge',
@@ -29,7 +30,7 @@ export default function Page() {
         <li>L'espace comprend un auto-diagnostic de conformité gratuit. Pendant une mission, il donne accès au dossier partagé avec Equimarge : demandes d'informations, dépôt de documents, livrables, plan d'action, registre des traitements et cartographie des risques, exportables vers Excel.</li>
         <li>Les outils de conformité aident à organiser votre démarche. Ils ne constituent pas une consultation juridique et ne garantissent pas la conformité de votre entreprise, qui reste responsable de ses obligations.</li>
         <li>L'outil est fourni sans garantie de disponibilité permanente. Equimarge peut suspendre un compte utilisé de manière abusive.</li>
-        <li>Vous pouvez supprimer votre compte à tout moment depuis la page « Mon compte » du site ou de l’application iPhone, ou en écrivant à contact@equimarge.fr. Le dossier d’une mission réalisée est conservé selon la <Link href="/confidentialite">politique de confidentialité</Link>.</li>
+        <li>Vous pouvez supprimer votre compte à tout moment depuis la page « Mon compte » du site ou de l’application iPhone, ou en écrivant à <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>. Le dossier d’une mission réalisée est conservé selon la <Link href="/confidentialite">politique de confidentialité</Link>.</li>
       </ul>
 
       <h2>3. Prestations</h2>

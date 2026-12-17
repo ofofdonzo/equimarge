@@ -38,14 +38,15 @@ Dans Supabase > **Authentication** > **URL Configuration** :
 - **Redirect URLs** : ajoutez `https://VOTRE-ADRESSE/auth/callback`.
 
 ### 5. Vous déclarer administrateur
-1. Sur le site, créez votre compte avec contact@equimarge.fr et confirmez l'e-mail.
-2. Dans Supabase > SQL Editor, exécutez :
+1. Sur le site, créez votre compte avec l'adresse de contact (`CONTACT_EMAIL` dans `lib/contact.js`) et confirmez l'e-mail.
+2. Dans Supabase > SQL Editor, exécutez (en remplaçant l'adresse) :
    ```sql
-   insert into public.admins (user_id) select id from auth.users where email = 'contact@equimarge.fr';
+   insert into public.admins (user_id) select id from auth.users where email = 'votre.adresse@exemple.fr';
    ```
 3. Reconnectez-vous : un bouton **Voir les demandes de diagnostic** apparaît dans votre espace.
 
 ### 6. Nom de domaine equimarge.fr
+Le domaine n'est pas encore enregistré : tant qu'il ne l'est pas, aucune adresse @equimarge.fr ne reçoit de message, et le site affiche l'adresse de `lib/contact.js`. Après l'achat du domaine et la création d'une boîte (contact@equimarge.fr), changez `CONTACT_EMAIL` dans ce fichier : tout le site et l'application suivent.
 Dans Netlify > site > **Domain management**, ajoutez `equimarge.fr`, définissez-le comme **domaine principal** et suivez les instructions DNS chez votre registraire (OVH, Gandi…). Mettez ensuite à jour l'étape 4, puis relancez un déploiement (**Deploys** > **Trigger deploy**) : l'adresse du site utilisée par Google (plan du site, liens canoniques) est fixée au moment du déploiement.
 
 ### 7. Avant d'ouvrir au public

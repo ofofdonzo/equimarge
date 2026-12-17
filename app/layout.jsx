@@ -2,10 +2,11 @@ import Link from 'next/link';
 import { Libre_Franklin, Source_Serif_4 } from 'next/font/google';
 import './globals.css';
 import AuthNav from '@/components/AuthNav';
-import Motion from '@/components/Motion';
 import SiteNav from '@/components/SiteNav';
 import ThemeToggle from '@/components/ThemeToggle';
 import { LogoMark } from '@/components/icons';
+import { PRESTATIONS } from '@/components/offers';
+import { ADDRESS, CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE, CONTACT_TEL } from '@/lib/contact';
 import { siteUrl } from '@/lib/site';
 
 // Polices téléchargées au build et servies par le site lui-même : aucune requête vers Google
@@ -51,41 +52,53 @@ export default function RootLayout({ children }) {
               <span className="brand-name">Equimarge</span>
             </Link>
             <SiteNav>
+              {/* Grands écrans : l'action principale reste visible dans l'en-tête */}
+              <Link href="/contact" className="btn sm header-cta">Demander un devis</Link>
               <AuthNav />
             </SiteNav>
           </div>
         </header>
 
         <main className="wrap">{children}</main>
-        <Motion />
 
         <footer className="site-footer">
-          <div className="wrap footer-inner">
-            <div>
+          <div className="wrap footer-grid">
+            <div className="footer-about">
               <Link href="/" className="brand">
                 <LogoMark size={28} />
                 <span>Equimarge</span>
               </Link>
-              <p>Conformité RGPD, DPO externalisé, AI Act et anti-blanchiment pour les PME.</p>
+              <p>Mise en conformité RGPD, DPO externalisé, AI Act et anti-blanchiment pour les PME.</p>
+              <p className="footer-legal">SASU en cours d’immatriculation · Siège : {ADDRESS}</p>
             </div>
-            <nav className="footer-links" aria-label="Liens du pied de page">
-              <Link href="/offres">Offres</Link>
+            <nav className="footer-col" aria-label="Offres">
+              <h2>Offres</h2>
+              {PRESTATIONS.map((o) => <Link key={o.key} href={`/offres#${o.key}`}>{o.name}</Link>)}
+            </nav>
+            <nav className="footer-col" aria-label="Ressources">
+              <h2>Ressources</h2>
               <Link href="/auto-diagnostic">Auto-diagnostic gratuit</Link>
               <Link href="/guides">Guides</Link>
               <Link href="/#a-propos">Qui sommes-nous</Link>
-              <Link href="/contact">Contact</Link>
-              <Link href="/mentions-legales">Mentions légales</Link>
-              <Link href="/conditions-generales">Conditions générales</Link>
-              <Link href="/confidentialite">Confidentialité</Link>
               <Link href="/assistance">Assistance</Link>
-              <a href="mailto:contact@equimarge.fr">contact@equimarge.fr</a>
             </nav>
+            <div className="footer-col">
+              <h2>Contact</h2>
+              <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
+              <a href={CONTACT_TEL}>{CONTACT_PHONE}</a>
+              <Link href="/contact">Demander un devis</Link>
+            </div>
           </div>
           <div className="wrap">
             <div className="footer-bottom">
               {/* Bouton à gauche : le coin bas droit de l'écran est occupé par le badge de l'hébergeur */}
               <ThemeToggle />
               <span>© {new Date().getFullYear()} Equimarge</span>
+              <nav className="footer-links" aria-label="Informations légales">
+                <Link href="/mentions-legales">Mentions légales</Link>
+                <Link href="/conditions-generales">Conditions générales</Link>
+                <Link href="/confidentialite">Confidentialité</Link>
+              </nav>
             </div>
           </div>
         </footer>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import DeletionNotice, { DELETE_WORD } from '@/components/DeletionNotice';
+import { CONTACT_EMAIL, CONTACT_MAILTO } from '@/lib/contact';
 import { SITE } from './config';
 import { openUrl } from './platform';
 import { disablePush, enablePush, pushAvailable, pushPermission } from './push';
@@ -92,7 +93,7 @@ export default function Account({ supabase, session, onOpenTab, onSignedOut }) {
               {label}
             </button>
           ))}
-          <a className="app-row" href="mailto:contact@equimarge.fr">Écrire à contact@equimarge.fr</a>
+          <a className="app-row" href={CONTACT_MAILTO}>Écrire à {CONTACT_EMAIL}</a>
         </div>
       </section>
 

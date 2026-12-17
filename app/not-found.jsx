@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ClipboardList, Shield } from '@/components/icons';
+import { CONTACT_EMAIL, CONTACT_MAILTO } from '@/lib/contact';
 
 export const metadata = { title: 'Page introuvable | Equimarge', robots: { index: false } };
 
@@ -28,7 +29,7 @@ export default function NotFound() {
         </Link>
       </div>
       <p className="note">
-        Un lien cassé sur notre site ? Signalez-le à <a href="mailto:contact@equimarge.fr">contact@equimarge.fr</a>.
+        Un lien cassé sur notre site ? Signalez-le à <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>.
       </p>
     </section>
   );

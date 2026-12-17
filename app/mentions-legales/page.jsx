@@ -1,18 +1,23 @@
 import Link from 'next/link';
 
-export const metadata = { title: 'Mentions légales | Equimarge', alternates: { canonical: '/mentions-legales' } };
+export const metadata = {
+  title: 'Mentions légales | Equimarge',
+  description:
+    "Mentions légales d'Equimarge, SASU en constitution au capital de 2 000 € : éditeur, siège à L'Île-Saint-Denis, directeur de la publication et hébergeurs.",
+  alternates: { canonical: '/mentions-legales' },
+};
 
-// Société en cours de constitution : après l'immatriculation, remplacer « en cours de constitution »,
-// ajouter l'adresse complète du siège, le SIREN, le capital social, « RCS Paris » et le n° de TVA intracommunautaire.
+// Société en cours de constitution : après l'immatriculation, retirer « en cours de constitution » et ajouter
+// le SIREN, « RCS Bobigny » (greffe du siège) et le n° de TVA intracommunautaire.
 export default function Page() {
   return (
     <article className="legal">
       <h1>Mentions légales</h1>
       <h2>Éditeur du site</h2>
       <p>
-        Equimarge, société par actions simplifiée unipersonnelle (SASU) en cours de constitution<br />
+        Equimarge, société par actions simplifiée unipersonnelle (SASU) en cours de constitution, au capital de 2 000 €<br />
         Président : Ousmane DONZO<br />
-        Siège : Paris, France<br />
+        Siège social : 1 rue du Bocage, 93450 L'Île-Saint-Denis, France<br />
         SIREN : en cours d'attribution<br />
         Téléphone : <a href="tel:+33766557340">07 66 55 73 40</a><br />
         Contact : <a href="mailto:contact@equimarge.fr">contact@equimarge.fr</a>

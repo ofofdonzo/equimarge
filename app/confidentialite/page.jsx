@@ -1,6 +1,11 @@
 import Link from 'next/link';
 
-export const metadata = { title: 'Confidentialité | Equimarge', alternates: { canonical: '/confidentialite' } };
+export const metadata = {
+  title: 'Confidentialité | Equimarge',
+  description:
+    'Données traitées par Equimarge, finalités, bases légales, sous-traitants, durées de conservation, sécurité et vos droits RGPD. Aucun cookie publicitaire.',
+  alternates: { canonical: '/confidentialite' },
+};
 
 export default function Page() {
   return (
@@ -9,7 +14,7 @@ export default function Page() {
       <p className="note">Dernière mise à jour : 14 novembre 2026</p>
 
       <h2>Responsable du traitement</h2>
-      <p>Equimarge (SASU en cours de constitution), représentée par son président Ousmane DONZO, Paris, France. Contact : contact@equimarge.fr.</p>
+      <p>Equimarge (SASU en cours de constitution), représentée par son président Ousmane DONZO, 1 rue du Bocage, 93450 L'Île-Saint-Denis, France. Contact : contact@equimarge.fr.</p>
 
       <h2>Données collectées, finalités et bases légales</h2>
       <ul>

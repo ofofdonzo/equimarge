@@ -3,7 +3,7 @@ import { PRESTATIONS } from '@/components/offers';
 import { Check } from '@/components/icons';
 
 export const metadata = {
-  title: 'Offres : mise en conformité RGPD, DPO externalisé, AI Act, anti-blanchiment | Equimarge',
+  title: 'Offres RGPD, DPO externalisé, IA, anti-blanchiment | Equimarge',
   description:
     'Forfait de mise en conformité RGPD, abonnement DPO externalisé, conformité IA (AI Act) et dispositif anti-blanchiment pour les PME. Ce que comprend chaque offre et à qui elle s’adresse. Sur devis.',
   alternates: { canonical: '/offres' },

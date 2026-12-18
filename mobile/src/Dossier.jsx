@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import Workspace from '@/app/tableau-de-bord/conformite/Workspace';
-import { loadDossier } from '@/app/tableau-de-bord/conformite/load';
+import Workspace from '@/app/(fr)/tableau-de-bord/conformite/Workspace';
+import { loadDossier } from '@/app/(fr)/tableau-de-bord/conformite/load';
 import { isMission } from '@/lib/conformite.mjs';
 import { SITE } from './config';
 import { openUrl } from './platform';

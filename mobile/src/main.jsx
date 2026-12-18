@@ -9,7 +9,7 @@ import { enablePush } from './push';
 import Login from './Login';
 import Dossier from './Dossier';
 import Account from './Account';
-import Workspace from '@/app/tableau-de-bord/conformite/Workspace';
+import Workspace from '@/app/(fr)/tableau-de-bord/conformite/Workspace';
 import { demoData } from './demo';
 
 /* global __DEMO__ */

@@ -1,10 +1,12 @@
-import { GUIDES } from '@/lib/guides';
+import { LANGS, PAGES, UNLISTED, languagesOf, pathFor } from '@/lib/i18n.mjs';
 import { siteUrl } from '@/lib/site';
 
-// Sert /sitemap.xml : la liste des pages publiques à proposer aux moteurs de recherche.
-const PAGES = ['/', '/offres', '/auto-diagnostic', '/contact', '/guides', ...GUIDES.map((g) => `/guides/${g.slug}`), '/mentions-legales', '/conditions-generales', '/confidentialite', '/assistance'];
-
+// Sert /sitemap.xml : la liste des pages publiques à proposer aux moteurs de recherche, dans chaque langue.
+// Chaque adresse indique ses équivalents dans les autres langues.
 export default function sitemap() {
   const base = siteUrl();
-  return PAGES.map((path) => ({ url: base + path }));
+  const absolute = (paths) => Object.fromEntries(Object.entries(paths).map(([lang, path]) => [lang, base + path]));
+  return Object.keys(PAGES)
+    .filter((page) => !UNLISTED.includes(page))
+    .flatMap((page) => LANGS.map(({ code }) => ({ url: base + pathFor(page, code), alternates: { languages: absolute(languagesOf(page)) } })));
 }

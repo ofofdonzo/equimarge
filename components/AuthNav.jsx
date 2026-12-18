@@ -3,10 +3,11 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { LogOut } from '@/components/icons';
+import { DEFAULT_LANG, pathFor } from '@/lib/i18n.mjs';
 
 // Boutons de connexion de l'en-tête. L'état de connexion est lu dans le navigateur,
 // pour que la mise en page commune n'oblige pas le serveur à générer chaque page à la demande.
-export default function AuthNav() {
+export default function AuthNav({ lang, t }) {
   const supabase = useMemo(() => createClient(), []);
   const [user, setUser] = useState(undefined);
   const [admin, setAdmin] = useState(false);
@@ -29,14 +30,14 @@ export default function AuthNav() {
   if (user) {
     return (
       <>
-        <form action="/auth/deconnexion" method="post" className="logout">
-          <button className="nav-link" type="submit" title="Se déconnecter">
+        <form action={'/auth/deconnexion' + (lang === DEFAULT_LANG ? '' : `?langue=${lang}`)} method="post" className="logout">
+          <button className="nav-link" type="submit" title={t.signOut}>
             <LogOut size={18} />
-            <span className="hide-sm">Se déconnecter</span>
+            <span className="hide-sm">{t.signOut}</span>
           </button>
         </form>
         <Link href={admin ? '/admin' : '/tableau-de-bord'} className="btn ghost sm">
-          {admin ? 'Poste de travail' : 'Mon espace'}
+          {admin ? t.workspace : t.space}
         </Link>
       </>
     );
@@ -44,8 +45,8 @@ export default function AuthNav() {
 
   // Tant que l'état n'est pas connu, le bouton garde sa place sans s'afficher
   return (
-    <Link href="/connexion" className="btn ghost sm" style={user === undefined ? { visibility: 'hidden' } : undefined}>
-      Se connecter
+    <Link href={pathFor('login', lang)} className="btn ghost sm" style={user === undefined ? { visibility: 'hidden' } : undefined}>
+      {t.signIn}
     </Link>
   );
 }

@@ -88,6 +88,7 @@ export function poleOf(offer) {
   return 'Autre';
 }
 
+// Secteurs du formulaire de devis. Traductions dans le même ordre : `sectors` dans lib/texts/en.mjs et es.mjs.
 export const SECTORS = [
   'Commerce de détail',
   'Négoce / distribution',
@@ -140,6 +141,7 @@ export const OBLIGATIONS = [
 
 // Effectif demandé dans le formulaire de devis : le prix dépend du nombre de salariés (page /offres).
 // Il est enregistré dans la colonne `revenue_band`, qui contient le chiffre d'affaires des demandes plus anciennes.
+// Traductions dans le même ordre : `headcounts` dans lib/texts/en.mjs et es.mjs.
 export const HEADCOUNT_BANDS = ['Aucun salarié', '1 à 9 salariés', '10 à 49 salariés', '50 à 249 salariés', '250 salariés ou plus'];
 export function companySize(band) {
   if (!band || HEADCOUNT_BANDS.includes(band)) return { headcount: band || '', revenue: '', label: 'Effectif' };
@@ -162,6 +164,7 @@ export const MISSIONS = [
 // Offres présentées sur le site public (accueil, /offres, formulaire de /contact).
 // `key` correspond aux domaines de COMPLIANCE : la demande enregistre le nom du domaine (`topic`).
 // `tier` : 'principale', 'suivi' ou 'secondaire' (ordre et mise en avant sur les pages).
+// Traductions : lib/texts/en.mjs et lib/texts/es.mjs (`prestations`), à modifier en même temps.
 export const PRESTATIONS = [
   {
     key: 'rgpd',

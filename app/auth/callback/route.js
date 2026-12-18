@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { DEFAULT_LANG, isLang, pathFor } from '@/lib/i18n.mjs';
 
 export async function GET(request) {
   const { searchParams, origin } = new URL(request.url);
@@ -21,5 +22,6 @@ export async function GET(request) {
     }
   }
   // Lien expiré, déjà utilisé ou incomplet : la page de connexion l'explique
-  return NextResponse.redirect(`${origin}/connexion?erreur=lien`);
+  const lang = searchParams.get('langue');
+  return NextResponse.redirect(`${origin}${pathFor('login', isLang(lang) ? lang : DEFAULT_LANG)}?erreur=lien`);
 }

@@ -86,9 +86,19 @@ main.wrap { flex: 1; padding-top: 40px; padding-bottom: 80px; }
 }
 .nav-link:hover, .nav-link[aria-current="page"] { color: var(--fg); }
 .nav-toggle { display: none; }
+/* Choix de la langue : codes courts dans l'en-tête et le menu, noms entiers dans le pied de page */
+.langs { display: flex; align-items: center; gap: 2px; }
+.langs a { padding: 6px; border-radius: 6px; font-weight: 600; font-size: .8rem; letter-spacing: .02em; color: var(--muted); text-decoration: none; }
+.langs a:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+.langs a[aria-current="true"] { background: var(--surface-2); color: var(--fg); }
+.langs.full a { font-weight: 500; font-size: .82rem; letter-spacing: 0; }
 
-/* Grands écrans : liens en ligne ; un trait se trace sous le lien survolé et reste sous la page en cours */
-@media (min-width: 761px) {
+/* Grands écrans : liens en ligne ; un trait se trace sous le lien survolé et reste sous la page en cours.
+   À partir de 1000 px, les liens et le choix de la langue tiennent sur une ligne dans les trois langues. */
+@media (min-width: 1000px) {
+  .nav .langs { margin-left: 4px; }
+  /* Client connecté : les boutons de son espace prennent cette place ; la langue se change en bas de page */
+  .site-header:has(.logout) .langs { display: none; }
   .nav { order: 2; margin-left: auto; }
   .nav-actions { order: 3; margin-left: 8px; }
   .nav-inner { display: flex; align-items: center; gap: 4px; }
@@ -100,8 +110,8 @@ main.wrap { flex: 1; padding-top: 40px; padding-bottom: 80px; }
   .nav .nav-link:hover::after, .nav .nav-link:focus-visible::after, .nav .nav-link[aria-current="page"]::after { transform: scaleX(1); }
 }
 
-/* Téléphones : le bouton « Menu » déroule les liens sous l'en-tête, l'un après l'autre */
-@media (max-width: 760px) {
+/* Téléphones et tablettes : le bouton « Menu » déroule les liens et les langues sous l'en-tête, l'un après l'autre */
+@media (max-width: 999.98px) {
   .nav-toggle {
     display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 6px;
     background: transparent; font: inherit; font-weight: 600; font-size: .88rem; color: var(--fg); cursor: pointer;
@@ -123,7 +133,8 @@ main.wrap { flex: 1; padding-top: 40px; padding-bottom: 80px; }
     padding: 14px 0; border-top: 1px solid var(--line); border-radius: 0; font-size: 1.05rem; color: var(--fg);
     opacity: 0; transform: translateY(-8px); transition: opacity .2s, transform .2s;
   }
-  .nav .nav-link:last-child { margin-bottom: 8px; }
+  .nav .langs { gap: 8px; padding: 12px 0 16px; border-top: 1px solid var(--line); }
+  .nav .langs a { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 44px; font-size: .95rem; }
   .nav .nav-link[aria-current="page"] { color: var(--accent); }
   .nav.open .nav-link { opacity: 1; transform: none; transition: opacity .3s calc(var(--i) * 45ms + 90ms), transform .3s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 45ms + 90ms); }
   .nav-actions .btn { height: 40px; padding: 0 12px; font-size: .85rem; }
@@ -158,13 +169,14 @@ main.wrap { flex: 1; padding-top: 40px; padding-bottom: 80px; }
   .footer-col a, .footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
   .footer-links { row-gap: 0; }
   .theme-toggle { min-height: 44px; }
+  .langs.full a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 16px; border-top: 1px solid var(--line); padding: 16px 0 28px; font-size: .82rem; color: var(--muted); }
 .footer-bottom .footer-links a { font-size: .82rem; }
 /* Bouton « Demander un devis » de l'en-tête : grands écrans seulement (sur téléphone, il est dans le menu et la page) */
 /* Sélecteur à deux classes : il doit l'emporter sur .btn, déclaré plus bas dans ce fichier */
 .nav-actions .header-cta { display: none; }
-@media (min-width: 1000px) { .nav-actions .header-cta { display: inline-flex; } }
+@media (min-width: 1160px) { .nav-actions .header-cta { display: inline-flex; } }
 .theme-toggle { padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: transparent; font: inherit; font-weight: 500; color: var(--fg); cursor: pointer; }
 .theme-toggle:hover { border-color: var(--fg); }
 

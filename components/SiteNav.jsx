@@ -2,19 +2,16 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { pathFor } from '@/lib/i18n.mjs';
 
-const LINKS = [
-  { href: '/', label: 'Accueil' },
-  { href: '/offres', label: 'Offres' },
-  { href: '/auto-diagnostic', label: 'Auto-diagnostic gratuit' },
-  { href: '/guides', label: 'Guides' },
-  { href: '/contact', label: 'Contact' },
-];
+// Pages du menu, dans l'ordre (adresses : lib/i18n.mjs ; textes : « nav » dans lib/texts)
+const PAGES = ['home', 'offers', 'assessment', 'guides', 'contact'];
 
 // Navigation de l'en-tête. Grands écrans : liens en ligne, soulignés au survol.
 // Téléphones : un bouton « Menu » déroule les liens sous l'en-tête.
 // `children` reçoit les boutons de connexion (AuthNav), toujours visibles.
-export default function SiteNav({ children }) {
+export default function SiteNav({ lang, t, children }) {
   const pathname = usePathname();
   const [openAt, setOpenAt] = useState(null);
   // Le menu se referme de lui-même au changement de page : il n'est ouvert que pour la page où il l'a été
@@ -48,23 +45,27 @@ export default function SiteNav({ children }) {
           onClick={() => setOpenAt(open ? null : pathname)}
         >
           <span className="nav-toggle-bars" aria-hidden="true"><i /><i /></span>
-          {open ? 'Fermer' : 'Menu'}
+          {open ? t.close : t.menu}
         </button>
       </div>
-      <nav id="menu-principal" className={'nav' + (open ? ' open' : '')} aria-label="Navigation principale">
+      <nav id="menu-principal" className={'nav' + (open ? ' open' : '')} aria-label={t.label}>
         <div className="nav-inner">
-          {LINKS.map(({ href, label }, i) => (
-            <Link
-              key={href}
-              href={href}
-              className="nav-link"
-              style={{ '--i': i }}
-              aria-current={pathname === href || (href !== '/' && pathname.startsWith(href + '/')) ? 'page' : undefined}
-              onClick={close}
-            >
-              {label}
-            </Link>
-          ))}
+          {PAGES.map((page, i) => {
+            const href = pathFor(page, lang);
+            return (
+              <Link
+                key={page}
+                href={href}
+                className="nav-link"
+                style={{ '--i': i }}
+                aria-current={pathname === href || (page !== 'home' && pathname.startsWith(href + '/')) ? 'page' : undefined}
+                onClick={close}
+              >
+                {t[page]}
+              </Link>
+            );
+          })}
+          <LanguageSwitcher lang={lang} label={t.language} />
         </div>
       </nav>
     </>

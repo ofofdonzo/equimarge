@@ -2,18 +2,23 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
-import { COMPLIANCE_OFFER, PRESTATIONS, PRESTATION_UNSURE, SECTORS, HEADCOUNT_BANDS } from '@/components/offers';
+import { COMPLIANCE_OFFER } from '@/components/offers';
+import Fill from '@/components/Fill';
 import { Check } from '@/components/icons';
 import { CONTACT_EMAIL } from '@/lib/contact';
+import { fill, pathFor } from '@/lib/i18n.mjs';
 
-// Le formulaire de demande de devis du site (page /contact). Le visiteur choisit une ou plusieurs offres ;
-// la demande est enregistrée avec la formule « Conformité » et les offres choisies dans `topics`.
-const CHOICES = [...PRESTATIONS, PRESTATION_UNSURE];
+// Le formulaire de demande de devis du site (page Contact de chaque langue). Le visiteur choisit une ou plusieurs
+// offres ; la demande est enregistrée avec la formule « Conformité » et les offres choisies dans `topics`.
+// `choices` (voir formChoices dans lib/texts) : le visiteur lit `label` dans sa langue, la base reçoit `value` en français.
 
-export default function RequestForm({ userId, defaultEmail, defaultTopics = [] }) {
+// Notée en tête du message, pour savoir dans quelle langue répondre
+const SENT_IN = { en: 'Demande envoyée depuis le site en anglais.\n', es: 'Demande envoyée depuis le site en espagnol.\n' };
+
+export default function RequestForm({ lang, t, choices, userId, defaultEmail, defaultTopics = [] }) {
   const [f, setF] = useState({
     topics: defaultTopics,
-    company: '', siren: '', sector: SECTORS[0], headcount: '',
+    company: '', siren: '', sector: choices.sectors[0].value, headcount: '',
     contact_name: '', email: defaultEmail, phone: '', availability: '', message: '', callback: false, consent: false, website: '',
   });
   const [busy, setBusy] = useState(false);
@@ -22,9 +27,8 @@ export default function RequestForm({ userId, defaultEmail, defaultTopics = [] }
   const doneRef = useRef(null);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const toggleTopic = (key) =>
-    setF({ ...f, topics: f.topics.includes(key) ? f.topics.filter((t) => t !== key) : [...f.topics, key] });
-  const topicNames = CHOICES.filter((d) => f.topics.includes(d.key)).map((d) => d.topic);
-  const chosenNames = CHOICES.filter((d) => f.topics.includes(d.key)).map((d) => d.name);
+    setF({ ...f, topics: f.topics.includes(key) ? f.topics.filter((k) => k !== key) : [...f.topics, key] });
+  const chosen = choices.offers.filter((d) => f.topics.includes(d.key));
 
   // Amène la confirmation à l'écran
   useEffect(() => {
@@ -35,14 +39,14 @@ export default function RequestForm({ userId, defaultEmail, defaultTopics = [] }
     e.preventDefault();
     const siren = f.siren.replace(/\s/g, '');
     const miss = [];
-    if (topicNames.length === 0) miss.push('au moins une offre');
-    if (!f.company.trim()) miss.push('la raison sociale');
-    if (siren && !/^\d{9}$/.test(siren)) miss.push('un SIREN à 9 chiffres (ou laissez le champ vide)');
-    if (!f.contact_name.trim()) miss.push('votre nom');
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) miss.push('un e-mail valide');
-    if (f.callback && f.phone.replace(/\D/g, '').length < 9) miss.push('un numéro de téléphone pour le rappel');
-    if (!f.consent) miss.push("votre accord sur l'utilisation des données");
-    if (miss.length) return setError('Il manque ' + miss.join(', ') + '.');
+    if (chosen.length === 0) miss.push(t.miss.topic);
+    if (!f.company.trim()) miss.push(t.miss.company);
+    if (siren && !/^\d{9}$/.test(siren)) miss.push(t.miss.siren);
+    if (!f.contact_name.trim()) miss.push(t.miss.name);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) miss.push(t.miss.email);
+    if (f.callback && f.phone.replace(/\D/g, '').length < 9) miss.push(t.miss.phone);
+    if (!f.consent) miss.push(t.miss.consent);
+    if (miss.length) return setError(fill(t.missing, { list: miss.join(', ') }));
 
     setError('');
     // Champ piège invisible : seul un robot le remplit. On simule l'envoi sans rien enregistrer.
@@ -52,7 +56,7 @@ export default function RequestForm({ userId, defaultEmail, defaultTopics = [] }
     const { error } = await supabase.from('diagnostic_requests').insert({
       user_id: userId,
       offer: COMPLIANCE_OFFER,
-      topics: topicNames,
+      topics: chosen.map((d) => d.value),
       company: f.company.trim(),
       siren: siren || null,
       sector: f.sector,
@@ -62,14 +66,13 @@ export default function RequestForm({ userId, defaultEmail, defaultTopics = [] }
       email: f.email.trim(),
       phone: f.phone.trim() || null,
       availability: f.availability.trim() || null,
-      // La demande de rappel est notée en tête du message : pas de colonne dédiée dans la table
-      message: ((f.callback ? 'Rappel téléphonique demandé.\n' : '') + f.message.trim()).slice(0, 4000) || null,
+      // La langue et la demande de rappel sont notées en tête du message : pas de colonne dédiée dans la table
+      message: ((SENT_IN[lang] || '') + (f.callback ? 'Rappel téléphonique demandé.\n' : '') + f.message.trim()).slice(0, 4000) || null,
       consent: true,
     });
     setBusy(false);
-    if (error?.message?.includes('trop_de_demandes'))
-      return setError(`Plusieurs demandes ont déjà été envoyées récemment. Réessayez dans une heure, ou écrivez à ${CONTACT_EMAIL}.`);
-    if (error) return setError(`L'envoi a échoué. Réessayez, ou écrivez directement à ${CONTACT_EMAIL}.`);
+    if (error?.message?.includes('trop_de_demandes')) return setError(fill(t.tooMany, { email: CONTACT_EMAIL }));
+    if (error) return setError(fill(t.failed, { email: CONTACT_EMAIL }));
     setDone(true);
   }
 
@@ -77,14 +80,14 @@ export default function RequestForm({ userId, defaultEmail, defaultTopics = [] }
     return (
       <div ref={doneRef} className="panel success stack" style={{ padding: 28 }}>
         <span className="done-icon"><Check size={26} /></span>
-        <h2 style={{ margin: 0 }}>Demande envoyée</h2>
+        <h2 style={{ margin: 0 }}>{t.doneTitle}</h2>
         <p style={{ margin: 0 }}>
-          Votre demande pour <b>{f.company}</b> ({chosenNames.join(', ')}) est enregistrée.{' '}
-          {f.callback ? <>Nous vous rappelons au {f.phone} sous 48&nbsp;h ouvrées.</> : <>Nous vous écrivons à {f.email} sous 48&nbsp;h ouvrées.</>}
+          <Fill text={t.done} company={<b>{f.company}</b>} offers={chosen.map((d) => d.label).join(', ')} />{' '}
+          {f.callback ? <Fill text={t.doneCall} phone={f.phone} /> : <Fill text={t.doneMail} email={f.email} />}
         </p>
         {userId && (
           <p className="note" style={{ margin: 0 }}>
-            Vous suivez son avancement dans votre espace. <Link href="/tableau-de-bord/demandes">Voir mes demandes</Link>
+            {t.follow} <Link href="/tableau-de-bord/demandes">{t.followLink}</Link>
           </p>
         )}
       </div>
@@ -94,76 +97,68 @@ export default function RequestForm({ userId, defaultEmail, defaultTopics = [] }
   return (
     <form className="stack" onSubmit={submit} noValidate>
       <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-        <legend><span className="step-label"><span className="n">1</span>Votre besoin</span></legend>
+        <legend><span className="step-label"><span className="n">1</span>{t.needTitle}</span></legend>
         <div className="grid2 topics">
-          {CHOICES.map((d) => {
+          {choices.offers.map((d) => {
             const on = f.topics.includes(d.key);
             return (
               <label key={d.key} className={'offer topic' + (on ? ' selected' : '')}>
                 <input type="checkbox" name="topics" value={d.key} checked={on} onChange={() => toggleTopic(d.key)} />
-                <span className="topic-name">{d.name}</span>
+                <span className="topic-name">{d.label}</span>
               </label>
             );
           })}
         </div>
-        <p className="note" style={{ marginBottom: 0 }}>Plusieurs choix possibles.</p>
+        <p className="note" style={{ marginBottom: 0 }}>{t.needNote}</p>
       </fieldset>
 
       <div className="panel stack">
-        <span className="step-label"><span className="n">2</span>Votre entreprise</span>
+        <span className="step-label"><span className="n">2</span>{t.companyTitle}</span>
         <div className="grid2">
-          <div className="field"><label htmlFor="company">Raison sociale *</label><input id="company" autoComplete="organization" maxLength={200} value={f.company} onChange={set('company')} /></div>
-          <div className="field"><label htmlFor="siren">SIREN</label><input id="siren" inputMode="numeric" placeholder="9 chiffres" value={f.siren} onChange={set('siren')} /></div>
-          <div className="field"><label htmlFor="sector">Secteur</label>
-            <select id="sector" value={f.sector} onChange={set('sector')}>{SECTORS.map((s) => <option key={s}>{s}</option>)}</select></div>
-          <div className="field"><label htmlFor="headcount">Nombre de salariés</label>
+          <div className="field"><label htmlFor="company">{t.company}</label><input id="company" autoComplete="organization" maxLength={200} value={f.company} onChange={set('company')} /></div>
+          <div className="field"><label htmlFor="siren">{t.siren}</label><input id="siren" inputMode="numeric" placeholder={t.sirenHint} value={f.siren} onChange={set('siren')} /></div>
+          <div className="field"><label htmlFor="sector">{t.sector}</label>
+            <select id="sector" value={f.sector} onChange={set('sector')}>
+              {choices.sectors.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+            </select></div>
+          <div className="field"><label htmlFor="headcount">{t.headcount}</label>
             <select id="headcount" value={f.headcount} onChange={set('headcount')}>
-              <option value="">Choisir</option>
-              {HEADCOUNT_BANDS.map((s) => <option key={s}>{s}</option>)}
+              <option value="">{t.choose}</option>
+              {choices.headcounts.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
             </select></div>
         </div>
       </div>
 
       <div className="panel stack">
-        <span className="step-label"><span className="n">3</span>Contact</span>
+        <span className="step-label"><span className="n">3</span>{t.contactTitle}</span>
         <div className="grid2">
-          <div className="field"><label htmlFor="name">Nom et prénom *</label><input id="name" autoComplete="name" maxLength={200} value={f.contact_name} onChange={set('contact_name')} /></div>
-          <div className="field"><label htmlFor="email">E-mail professionnel *</label><input id="email" type="email" autoComplete="email" maxLength={320} value={f.email} onChange={set('email')} /></div>
-          <div className="field"><label htmlFor="phone">Téléphone</label><input id="phone" type="tel" autoComplete="tel" maxLength={40} value={f.phone} onChange={set('phone')} /></div>
-          <div className="field"><label htmlFor="dispo">Disponibilités</label><input id="dispo" placeholder="ex. mardi matin" maxLength={200} value={f.availability} onChange={set('availability')} /></div>
+          <div className="field"><label htmlFor="name">{t.name}</label><input id="name" autoComplete="name" maxLength={200} value={f.contact_name} onChange={set('contact_name')} /></div>
+          <div className="field"><label htmlFor="email">{t.email}</label><input id="email" type="email" autoComplete="email" maxLength={320} value={f.email} onChange={set('email')} /></div>
+          <div className="field"><label htmlFor="phone">{t.phone}</label><input id="phone" type="tel" autoComplete="tel" maxLength={40} value={f.phone} onChange={set('phone')} /></div>
+          <div className="field"><label htmlFor="dispo">{t.availability}</label><input id="dispo" placeholder={t.availabilityHint} maxLength={200} value={f.availability} onChange={set('availability')} /></div>
         </div>
         <div className="field">
-          <label htmlFor="msg">Votre situation</label>
-          <textarea
-            id="msg"
-            rows={3}
-            maxLength={4000}
-            placeholder="ex. Nous avons deux sites, une boutique en ligne et aucun registre des traitements."
-            value={f.message}
-            onChange={set('message')}
-          />
+          <label htmlFor="msg">{t.message}</label>
+          <textarea id="msg" rows={3} maxLength={4000} placeholder={t.messageHint} value={f.message} onChange={set('message')} />
         </div>
         <label className="check">
           <input id="callback" type="checkbox" checked={f.callback} onChange={set('callback')} />
-          <span>Je préfère être rappelé par téléphone. Indiquez votre numéro et vos disponibilités ci-dessus.</span>
+          <span>{t.callback}</span>
         </label>
         <div className="hp" aria-hidden="true">
-          <label htmlFor="website">Ne pas remplir</label>
+          <label htmlFor="website">{t.trap}</label>
           <input id="website" name="website" tabIndex={-1} autoComplete="off" value={f.website} onChange={set('website')} />
         </div>
         <label className="check">
           <input id="consent" type="checkbox" checked={f.consent} onChange={set('consent')} />
-          <span>
-            J'accepte que mes données soient utilisées par Equimarge pour traiter ma demande. Elles ne sont ni cédées ni
-            utilisées à d'autres fins (voir la <Link href="/confidentialite">politique de confidentialité</Link>). *
-          </span>
+          <span><Fill text={t.consent} privacy={<Link href={pathFor('privacy', lang)}>{t.consentLink}</Link>} /></span>
         </label>
         {error && <p className="err" role="alert">{error}</p>}
         <div className="row">
           <button className="btn lg" type="submit" disabled={busy}>
-            {busy ? 'Envoi…' : 'Envoyer la demande'}
+            {busy ? t.sending : t.send}
           </button>
-          <span className="note">* champs obligatoires</span>
+          <span className="note">{t.required}</span>
         </div>
       </div>
     </form>

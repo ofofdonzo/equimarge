@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
-import { AUTOMATION, COMPLIANCE, STATUSES, poleOf } from '@/components/offers';
+import { AUTOMATION, COMPLIANCE, STATUSES, companySize, poleOf } from '@/components/offers';
 import { CONTACT_EMAIL, CONTACT_PHONE } from '@/lib/contact';
 import { buildXlsx } from '@/lib/xlsx.mjs';
 import Alerts, { showLocalNotification } from './Alerts';
@@ -87,17 +87,17 @@ function mailto(kind, r, t) {
 // Classeur Excel des demandes affichées (filtres appliqués) : suivi commercial, comptabilité, archives
 function exportRequests(list, tracking) {
   const rows = [
-    ['Reçue le', 'Entreprise', 'SIREN', 'Contact', 'E-mail', 'Téléphone', 'Pôle', 'Domaines', 'Statut', 'Devis (€ HT)', 'Prochaine action', 'Pour le', 'Secteur', "Chiffre d'affaires", 'Message'],
+    ['Reçue le', 'Entreprise', 'SIREN', 'Contact', 'E-mail', 'Téléphone', 'Pôle', 'Domaines', 'Statut', 'Devis (€ HT)', 'Prochaine action', 'Pour le', 'Secteur', 'Effectif', "Chiffre d'affaires", 'Message'],
     ...list.map((r) => {
       const t = tracking[r.id] || {};
       return [
         new Date(r.created_at).toLocaleDateString('sv-SE'), r.company, r.siren || '', r.contact_name, r.email, r.phone || '',
         poleOf(r.offer), (r.topics || []).join(', '), r.status, t.amount === null || t.amount === undefined ? '' : Number(t.amount),
-        t.next_action || '', t.next_action_at || '', r.sector || '', r.revenue_band || '', r.message || '',
+        t.next_action || '', t.next_action_at || '', r.sector || '', companySize(r.revenue_band).headcount, companySize(r.revenue_band).revenue, r.message || '',
       ];
     }),
   ];
-  const blob = new Blob([buildXlsx([{ name: 'Demandes', widths: [11, 28, 11, 22, 28, 15, 13, 34, 13, 12, 30, 11, 24, 16, 60], rows }])], {
+  const blob = new Blob([buildXlsx([{ name: 'Demandes', widths: [11, 28, 11, 22, 28, 15, 13, 34, 13, 12, 30, 11, 24, 20, 16, 60], rows }])], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   });
   const url = URL.createObjectURL(blob);
@@ -118,7 +118,7 @@ function briefForClaude(r, t, notes) {
     `Date : ${new Date(r.created_at).toLocaleString('fr-FR')}`,
     `Demande : ${r.offer} (pôle ${poleOf(r.offer)})${r.topics?.length ? ' — ' + r.topics.join(', ') : ''}`,
     `Entreprise : ${r.company}${r.siren ? ' (SIREN ' + r.siren + ')' : ''}`,
-    `Secteur : ${r.sector || '—'} · Chiffre d'affaires : ${r.revenue_band || '—'}`,
+    `Secteur : ${r.sector || '—'} · ${companySize(r.revenue_band).label} : ${r.revenue_band || '—'}`,
     `Contact : ${r.contact_name}${r.availability ? ' · disponible ' + r.availability : ''}`,
     `Message du client : ${r.message || '(aucun)'}`,
     `Statut : ${r.status}${t?.amount ? ' · devis ' + euros(t.amount) : ''}`,
@@ -497,7 +497,7 @@ function RequestCard({ r, t, supabase, setupMissing, onBack, onStatus, onTrackin
         <div><dt>Disponibilités</dt><dd>{r.availability || '—'}</dd></div>
         <div><dt>SIREN</dt><dd>{r.siren ? <a href={`https://annuaire-entreprises.data.gouv.fr/entreprise/${r.siren}`} target="_blank" rel="noopener noreferrer">{r.siren} <External size={12} /></a> : '—'}</dd></div>
         <div><dt>Secteur</dt><dd>{r.sector || '—'}</dd></div>
-        <div><dt>Chiffre d'affaires</dt><dd>{r.revenue_band || '—'}</dd></div>
+        <div><dt>{companySize(r.revenue_band).label}</dt><dd>{r.revenue_band || '—'}</dd></div>
         <div><dt>Compte client</dt><dd>{r.user_id ? 'Oui' : 'Non'}</dd></div>
       </dl>
 

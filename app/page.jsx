@@ -27,10 +27,10 @@ const RULES = [
     source: { label: 'CNIL : désigner un DPO', href: 'https://www.cnil.fr/fr/designation-dpo' },
   },
   {
-    figure: '2 févr. 2025',
-    title: 'former à l’IA',
-    text: 'Depuis cette date, les entreprises qui utilisent des outils d’IA doivent en assurer la maîtrise par leurs équipes (article 4 du règlement sur l’IA).',
-    source: { label: 'Règlement sur l’IA sur EUR-Lex', href: 'https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R1689' },
+    figure: 'Art. 4',
+    title: 'maîtrise de l’IA',
+    text: 'Les entreprises qui utilisent des outils d’IA doivent prendre des mesures pour en développer la maîtrise par leurs équipes. Aucun niveau précis n’est exigé (règlement sur l’IA, modifié en juillet 2026).',
+    source: { label: 'Règlement (UE) 2026/1744 sur EUR-Lex', href: 'https://eur-lex.europa.eu/eli/reg/2026/1744/oj?locale=fr' },
   },
 ];
 

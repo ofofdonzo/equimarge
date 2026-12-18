@@ -17,7 +17,7 @@ export const COMPLIANCE = [
   {
     key: 'ia',
     id: 'Intelligence artificielle (AI Act)',
-    intro: "Encadrer l'usage de l'IA : le règlement européen impose déjà de former vos équipes et d'informer les personnes qui échangent avec une IA.",
+    intro: "Encadrer l'usage de l'IA : le règlement européen demande de développer la maîtrise de ces outils par vos équipes et prévoit que les personnes qui échangent avec une IA en soient informées.",
     items: ["Inventaire des outils d'IA et classement des risques", "Charte d'usage et formation des équipes", 'Transparence envers clients et salariés, RGPD des outils'],
   },
   {
@@ -138,7 +138,13 @@ export const OBLIGATIONS = [
   },
 ];
 
-export const REVENUE_BANDS = ['Moins de 500 k€', '500 k€ à 2 M€', '2 à 10 M€', 'Plus de 10 M€'];
+// Effectif demandé dans le formulaire de devis : le prix dépend du nombre de salariés (page /offres).
+// Il est enregistré dans la colonne `revenue_band`, qui contient le chiffre d'affaires des demandes plus anciennes.
+export const HEADCOUNT_BANDS = ['Aucun salarié', '1 à 9 salariés', '10 à 49 salariés', '50 à 249 salariés', '250 salariés ou plus'];
+export function companySize(band) {
+  if (!band || HEADCOUNT_BANDS.includes(band)) return { headcount: band || '', revenue: '', label: 'Effectif' };
+  return { headcount: '', revenue: band, label: "Chiffre d'affaires" };
+}
 
 export const STATUSES = ['Nouvelle', 'Contactée', 'Devis envoyé', 'Gagnée', 'Perdue'];
 
@@ -200,7 +206,7 @@ export const PRESTATIONS = [
     name: 'Conformité IA (AI Act)',
     topic: 'Intelligence artificielle (AI Act)',
     price: 'Forfait sur devis',
-    short: 'Le règlement européen sur l’IA impose déjà de former les personnes qui utilisent ces outils et d’informer celles qui échangent avec une IA.',
+    short: 'Le règlement européen sur l’IA demande aux entreprises de développer la maîtrise de ces outils par leurs équipes. Il prévoit aussi que les personnes qui échangent avec une IA en soient informées.',
     who: 'Toute entreprise dont les équipes utilisent des outils d’IA : assistants, chatbots, logiciels qui intègrent de l’IA.',
     includes: [
       'Inventaire des outils d’IA utilisés et de leurs usages',

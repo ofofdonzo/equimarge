@@ -41,8 +41,9 @@ export async function middleware(request) {
   return response;
 }
 
-// Le middleware ne tourne que là où la session sert côté serveur : espaces privés, et page Contact
+// Le middleware ne tourne que là où la session sert côté serveur : espaces privés, et page Contact de chaque langue
 // (son formulaire préremplit l'e-mail du client connecté). Les autres pages restent statiques.
+// Next.js lit cette liste au build : les adresses y sont écrites en toutes lettres (les mêmes que dans lib/i18n.mjs).
 export const config = {
-  matcher: ['/tableau-de-bord/:path*', '/admin/:path*', '/contact'],
+  matcher: ['/tableau-de-bord/:path*', '/admin/:path*', '/contact', '/en/contact', '/es/contacto'],
 };

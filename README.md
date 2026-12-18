@@ -8,10 +8,23 @@ Site et application d'Equimarge, conseil en conformité pour les PME : mise en c
 - **Mon dossier** (`/tableau-de-bord/conformite`) : sans mission, le client y fait l'auto-diagnostic gratuit (44 questions sur six domaines). Pendant une mission, quatre onglets : Questions (vos demandes d'informations, et son auto-diagnostic), Documents à déposer, Livrables (fichiers, plan d'action, registre et risques en lecture seule, export Excel) et Messages. L'adresse `?onglet=questions|documents|livrables|messages` ouvre directement un onglet. Les questions de l'auto-diagnostic se modifient dans `lib/conformite.mjs`.
 - **Dossiers clients** (`/admin/clients`, administrateur) : la liste de tous les dossiers (missions, auto-diagnostics, terminés) et, pour chacun, une fiche où vous réalisez la mission : demandes d'informations, documents et livrables, auto-diagnostic, plan d'action, registre, risques. Un dossier s'ouvre depuis une demande (bouton « Ouvrir un dossier client », automatique quand elle passe en « Gagnée ») ou avec « Nouveau dossier ». Le client y accède en créant son espace avec l'e-mail du dossier (bouton « Inviter le client »).
 - **Offres** (`/offres`), **Auto-diagnostic gratuit** (`/auto-diagnostic`), **Guides** et **Contact** (`/contact`) : le site public, consacré à la conformité des PME (RGPD, DPO externalisé, AI Act, anti-blanchiment). La page Contact porte le seul formulaire de demande de devis ; les offres se modifient dans `components/offers.js` (`PRESTATIONS`).
+- **Trois langues** : le site public existe en français, en anglais (`/en`) et en espagnol (`/es`), voir « Langues » ci-dessous. Les espaces connectés et l'application iPhone sont en français.
 - **Poste de travail** (`/admin`) : réservé à vous. Vous y arrivez directement en vous connectant ; le lien « Voir l'espace client » montre ce que voient vos clients. S'installe comme une appli sur l'iPhone ou l'ordinateur. Les demandes arrivent en direct (son, compteur dans l'onglet) et une notification vous prévient même appli fermée. Pour chacune : réponse e-mail préparée en un clic, appel, statut, montant du devis, prochaine relance datée, notes privées, et « Copier pour Claude » pour préparer la réponse avec Claude. En bas, vos agents IA et leurs horaires. Les montants et les notes sont dans des tables à part que le client ne voit jamais.
 - **Mentions légales**, **Conditions générales** et **Confidentialité** : remplies pour une SASU en cours de constitution ; à compléter après l'immatriculation (voir l'étape 7).
 
 Technique : Next.js 16 (site), Supabase (comptes et base de données, offre gratuite), Netlify (hébergement, offre gratuite).
+
+## Langues
+
+Le visiteur choisit sa langue dans l'en-tête (ou le menu du téléphone) et en bas de page. Les adresses françaises n'ont pas changé ; chaque page annonce ses deux traductions à Google.
+
+- **Textes des pages** : `lib/texts/fr.mjs`, `en.mjs` et `es.mjs`. Les trois fichiers ont la même structure : une phrase modifiée en français se modifie aussi dans les deux autres. `npm test` signale une traduction oubliée, mais pas une traduction devenue inexacte.
+- **Offres, secteurs et effectifs** : en français dans `components/offers.js`, traduits dans `lib/texts/en.mjs` et `es.mjs`.
+- **Guides** : les trois versions sont côte à côte dans `lib/guides.js`.
+- **Assistance et pages légales** : une page par langue, dans `app/(fr)`, `app/en` et `app/es`. Les traductions précisent que la version française fait foi.
+- **Nouvelle page** : ajoutez ses trois adresses dans `lib/i18n.mjs`, puis son `page.jsx` dans `app/(fr)`, `app/en` et `app/es`.
+
+Une demande de devis envoyée depuis le site anglais ou espagnol est enregistrée en français (offres, secteur, effectif) ; la première ligne de son message indique la langue du visiteur.
 
 ## Mise en ligne, pas à pas
 
@@ -50,12 +63,12 @@ Le domaine n'est pas encore enregistré : tant qu'il ne l'est pas, aucune adress
 Dans Netlify > site > **Domain management**, ajoutez `equimarge.fr`, définissez-le comme **domaine principal** et suivez les instructions DNS chez votre registraire (OVH, Gandi…). Mettez ensuite à jour l'étape 4, puis relancez un déploiement (**Deploys** > **Trigger deploy**) : l'adresse du site utilisée par Google (plan du site, liens canoniques) est fixée au moment du déploiement.
 
 ### 7. Avant d'ouvrir au public
-- Après l'immatriculation de la SASU, complétez `app/mentions-legales/page.jsx` et `app/confidentialite/page.jsx` : retirez « en cours de constitution », ajoutez le SIREN, « RCS Bobigny » (greffe du siège, 1 rue du Bocage, 93450 L'Île-Saint-Denis) et le n° de TVA intracommunautaire. Le capital (2 000 €) et l'adresse du siège y figurent déjà.
-- Faites relire `app/conditions-generales/page.jsx` avant la première vente (prix, délais de paiement, responsabilité). Si la SASU relève de la franchise en base de TVA, indiquez « TVA non applicable, art. 293 B du CGI » sur les devis et factures.
+- Après l'immatriculation de la SASU, complétez `app/(fr)/mentions-legales/page.jsx` et `app/(fr)/confidentialite/page.jsx`, ainsi que leurs traductions (`app/en/legal-notice`, `app/en/privacy`, `app/es/aviso-legal`, `app/es/privacidad`) : retirez « en cours de constitution », ajoutez le SIREN, « RCS Bobigny » (greffe du siège, 1 rue du Bocage, 93450 L'Île-Saint-Denis) et le n° de TVA intracommunautaire. Le capital (2 000 €) et l'adresse du siège y figurent déjà. Retirez aussi « en cours d'immatriculation » du bas de page (`footer.status` dans les trois fichiers de `lib/texts/`).
+- Faites relire `app/(fr)/conditions-generales/page.jsx` avant la première vente (prix, délais de paiement, responsabilité), et ses traductions (`app/en/terms`, `app/es/condiciones-generales`) avant de vendre à un client étranger. Si la SASU relève de la franchise en base de TVA, indiquez « TVA non applicable, art. 293 B du CGI » sur les devis et factures.
 - Chaque e-mail de prospection doit dire d'où viennent les coordonnées du destinataire et lui permettre de refuser tout nouvel envoi (voir la politique de confidentialité).
 - Si vous avez exécuté `supabase/schema.sql` avant une mise à jour de ce fichier, exécutez-le à nouveau (il est relançable sans perte de données). C'est nécessaire pour les dossiers clients : tant que leurs tables n'existent pas, les pages l'indiquent et rien ne s'enregistre. Le fichier crée aussi l'espace de stockage privé « dossiers » des documents (Supabase > Storage).
 - La purge automatique des demandes de plus de 3 ans utilise l'extension **pg_cron**. Si l'exécution du fichier affiche « Purge automatique non programmée », activez `pg_cron` dans Supabase > **Database** > **Extensions**, puis relancez le fichier.
-- Ajustez les formules, prix et domaines de conformité dans `components/offers.js`.
+- Ajustez les formules, prix et domaines de conformité dans `components/offers.js`, et leurs traductions dans `lib/texts/en.mjs` et `es.mjs`.
 - Supabase envoie les e-mails de confirmation avec un expéditeur générique et une limite d'envois par heure. Pour un volume réel, branchez un service d'e-mail (Supabase > Authentication > SMTP Settings, ex. Brevo, gratuit jusqu'à 300 e-mails/jour).
 
 ### 8. Activer le poste de travail

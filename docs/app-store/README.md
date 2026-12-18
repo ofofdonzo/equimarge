@@ -113,7 +113,7 @@ npx cap sync ios                      # copie dans le projet Xcode (ios/App/App/
 EQUIMARGE_DEMO=1 node scripts/build-mobile.mjs   # version de démonstration hors ligne (captures)
 ```
 
-- Les écrans de l'application réutilisent ceux du site (`app/tableau-de-bord/conformite/`) ; seuls trois modules
+- Les écrans de l'application réutilisent ceux du site (`app/(fr)/tableau-de-bord/conformite/`) ; seuls trois modules
   sont remplacés (`next/link`, `@/lib/supabase/client`, `@/lib/platform`, voir `scripts/build-mobile.mjs`).
 - Aucune page n'est chargée depuis internet : l'appli ne parle qu'à Supabase (mêmes règles d'accès que le site) et à
   `/api/compte` (suppression du compte, jeton de session obligatoire).

@@ -4,9 +4,9 @@ name: iOS
 on:
   push:
     branches: [main]
-    paths: ['ios/**', 'mobile/**', 'capacitor.config.json', 'package.json', 'package-lock.json', 'scripts/build-mobile.mjs', 'app/tableau-de-bord/conformite/**', 'components/**', 'lib/**', 'app/globals.css', '.github/workflows/ios.yml']
+    paths: ['ios/**', 'mobile/**', 'capacitor.config.json', 'package.json', 'package-lock.json', 'scripts/build-mobile.mjs', 'app/*/tableau-de-bord/conformite/**', 'components/**', 'lib/**', 'app/globals.css', '.github/workflows/ios.yml']
   pull_request:
-    paths: ['ios/**', 'mobile/**', 'capacitor.config.json', 'package.json', 'package-lock.json', 'scripts/build-mobile.mjs', 'app/tableau-de-bord/conformite/**', 'components/**', 'lib/**', 'app/globals.css', '.github/workflows/ios.yml']
+    paths: ['ios/**', 'mobile/**', 'capacitor.config.json', 'package.json', 'package-lock.json', 'scripts/build-mobile.mjs', 'app/*/tableau-de-bord/conformite/**', 'components/**', 'lib/**', 'app/globals.css', '.github/workflows/ios.yml']
 
 permissions:
   contents: read

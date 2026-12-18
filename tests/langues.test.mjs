@@ -13,9 +13,9 @@ const TRANSLATED = CODES.filter((c) => c !== 'fr');
 // Textes propres aux traductions : en français, ces listes sont dans components/offers.js
 // et les pages légales sont écrites directement dans leur page.jsx.
 const ONLY_TRANSLATED = ['legal', 'prestations', 'unsure', 'sectors', 'headcounts'];
-// Textes dont la longueur ou le contenu change volontairement d'une langue à l'autre :
-// les avantages de la page de connexion, et la mention « espace client en français », vide en français.
-const FREE = ['login.benefits', 'login.language', 'assessment.language'];
+// Textes dont le contenu change volontairement d'une langue à l'autre :
+// la mention « espace client en français », vide en français.
+const FREE = ['login.language', 'assessment.language'];
 
 // Forme d'un texte : liste des clés, longueur des listes et {repères} à remplacer, sans les mots eux-mêmes
 function shape(value, path = '') {

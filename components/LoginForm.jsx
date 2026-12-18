@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import Fill from '@/components/Fill';
-import { BarChart, Check, Lock, Shield } from '@/components/icons';
+import { Check, Lock, Shield } from '@/components/icons';
 import { DEFAULT_LANG, fill, pathFor } from '@/lib/i18n.mjs';
 
-const ICONS = { shield: Shield, chart: BarChart, lock: Lock, check: Check };
+const ICONS = { shield: Shield, lock: Lock, check: Check };
 
 // Lit les paramètres de l'adresse et les passe au formulaire. Rendu dans le navigateur seulement (useSearchParams) :
 // la page affiche d'ici là le formulaire par défaut, de même taille (voir page.jsx).

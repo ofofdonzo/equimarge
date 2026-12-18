@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
-import { COMPLIANCE_OFFER, PRESTATIONS, PRESTATION_UNSURE, SECTORS, REVENUE_BANDS } from '@/components/offers';
+import { COMPLIANCE_OFFER, PRESTATIONS, PRESTATION_UNSURE, SECTORS, HEADCOUNT_BANDS } from '@/components/offers';
 import { Check } from '@/components/icons';
 import { CONTACT_EMAIL } from '@/lib/contact';
 
@@ -13,7 +13,7 @@ const CHOICES = [...PRESTATIONS, PRESTATION_UNSURE];
 export default function RequestForm({ userId, defaultEmail, defaultTopics = [] }) {
   const [f, setF] = useState({
     topics: defaultTopics,
-    company: '', siren: '', sector: SECTORS[0], revenue_band: REVENUE_BANDS[0],
+    company: '', siren: '', sector: SECTORS[0], headcount: '',
     contact_name: '', email: defaultEmail, phone: '', availability: '', message: '', callback: false, consent: false, website: '',
   });
   const [busy, setBusy] = useState(false);
@@ -56,7 +56,8 @@ export default function RequestForm({ userId, defaultEmail, defaultTopics = [] }
       company: f.company.trim(),
       siren: siren || null,
       sector: f.sector,
-      revenue_band: f.revenue_band,
+      // L'effectif est enregistré dans la colonne revenue_band (voir HEADCOUNT_BANDS)
+      revenue_band: f.headcount || null,
       contact_name: f.contact_name.trim(),
       email: f.email.trim(),
       phone: f.phone.trim() || null,
@@ -115,8 +116,11 @@ export default function RequestForm({ userId, defaultEmail, defaultTopics = [] }
           <div className="field"><label htmlFor="siren">SIREN</label><input id="siren" inputMode="numeric" placeholder="9 chiffres" value={f.siren} onChange={set('siren')} /></div>
           <div className="field"><label htmlFor="sector">Secteur</label>
             <select id="sector" value={f.sector} onChange={set('sector')}>{SECTORS.map((s) => <option key={s}>{s}</option>)}</select></div>
-          <div className="field"><label htmlFor="revenue">Chiffre d'affaires annuel</label>
-            <select id="revenue" value={f.revenue_band} onChange={set('revenue_band')}>{REVENUE_BANDS.map((s) => <option key={s}>{s}</option>)}</select></div>
+          <div className="field"><label htmlFor="headcount">Nombre de salariés</label>
+            <select id="headcount" value={f.headcount} onChange={set('headcount')}>
+              <option value="">Choisir</option>
+              {HEADCOUNT_BANDS.map((s) => <option key={s}>{s}</option>)}
+            </select></div>
         </div>
       </div>
 
@@ -134,7 +138,7 @@ export default function RequestForm({ userId, defaultEmail, defaultTopics = [] }
             id="msg"
             rows={3}
             maxLength={4000}
-            placeholder="ex. Nous avons 25 salariés, un site de vente en ligne et aucun registre des traitements."
+            placeholder="ex. Nous avons deux sites, une boutique en ligne et aucun registre des traitements."
             value={f.message}
             onChange={set('message')}
           />

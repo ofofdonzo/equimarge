@@ -25,7 +25,6 @@ export const ArrowRight = icon(<><path d="M5 12h14" /><path d="m13 6 6 6-6 6" />
 export const Check = icon(<path d="M5 12.5 9.5 17 19 7.5" />);
 export const Plus = icon(<path d="M12 5v14M5 12h14" />);
 export const Pencil = icon(<><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" /></>);
-export const BarChart = icon(<><path d="M4 20h16" /><path d="M7 16v-4" /><path d="M12 16V7" /><path d="M17 16v-7" /></>);
 export const Target = icon(<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></>);
 export const Clock = icon(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>);
 export const Lock = icon(<><rect x="4.5" y="11" width="15" height="9.5" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>);

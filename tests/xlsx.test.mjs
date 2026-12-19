@@ -1,29 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildXlsx, columnName, crc32 } from '../lib/xlsx.mjs';
-
-// Lit le répertoire central d'une archive ZIP : nom, taille et position de chaque fichier.
-function readZip(bytes) {
-  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const end = bytes.length - 22;
-  assert.equal(v.getUint32(end, true), 0x06054b50, 'fin de répertoire central');
-  const count = v.getUint16(end + 10, true);
-  let p = v.getUint32(end + 16, true);
-  const files = {};
-  for (let i = 0; i < count; i++) {
-    assert.equal(v.getUint32(p, true), 0x02014b50);
-    const size = v.getUint32(p + 24, true);
-    const nameLen = v.getUint16(p + 28, true);
-    const offset = v.getUint32(p + 42, true);
-    const name = new TextDecoder().decode(bytes.subarray(p + 46, p + 46 + nameLen));
-    const localNameLen = v.getUint16(offset + 26, true);
-    const data = bytes.subarray(offset + 30 + localNameLen, offset + 30 + localNameLen + size);
-    assert.equal(crc32(data), v.getUint32(p + 16, true), `CRC de ${name}`);
-    files[name] = new TextDecoder().decode(data);
-    p += 46 + nameLen;
-  }
-  return files;
-}
+import { buildXlsx, columnName } from '../lib/xlsx.mjs';
+import { crc32 } from '../lib/zip.mjs';
+import { readZip } from './lire-zip.mjs';
 
 test('columnName suit la numérotation Excel', () => {
   assert.equal(columnName(0), 'A');

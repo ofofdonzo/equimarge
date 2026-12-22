@@ -7,17 +7,17 @@ import { textsFor } from '@/lib/texts/index.mjs';
 export default function AssessmentPage({ lang }) {
   const t = textsFor(lang).assessment;
   const login = pathFor('login', lang);
-  const start = `${login}?mode=inscription&suite=/tableau-de-bord/conformite`;
+  const suite = pathFor('spaceDossier', lang);
+  const start = `${login}?mode=inscription&suite=${suite}`;
   const count = (key) => QUESTIONS.filter((q) => q.domain === key).length;
   return (
     <div className="stack" style={{ gap: 72 }}>
       <section className="page-hero">
         <h1>{t.heading}</h1>
         <p className="lead">{fill(t.lead, { count: QUESTIONS.length })}</p>
-        {t.language && <p className="note">{t.language}</p>}
         <div className="row">
           <Link href={start} className="btn lg">{t.start}</Link>
-          <Link href={`${login}?suite=/tableau-de-bord/conformite`} className="btn ghost lg">{t.account}</Link>
+          <Link href={`${login}?suite=${suite}`} className="btn ghost lg">{t.account}</Link>
         </div>
       </section>
 

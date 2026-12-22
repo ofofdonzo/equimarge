@@ -1,6 +1,7 @@
 import AdminNav from '@/components/AdminNav';
 import Workspace from '@/app/(fr)/tableau-de-bord/conformite/Workspace';
 import { loadDossier } from '@/app/(fr)/tableau-de-bord/conformite/load';
+import texts from '@/lib/texts/espace/fr.mjs';
 import { requireAdmin, Restricted } from '../../guard';
 import DossierHeader from './DossierHeader';
 
@@ -32,7 +33,7 @@ export default async function Page({ params }) {
     <div className="stack">
       <AdminNav current="clients" />
       <DossierHeader dossier={loaded.dossier} requests={requests || []} documents={loaded.initial.documents} />
-      <Workspace role="admin" dossier={loaded.dossier} initial={loaded.initial} setupMissing={loaded.failed} />
+      <Workspace role="admin" t={texts.dossier} dossier={loaded.dossier} initial={loaded.initial} setupMissing={loaded.failed} />
     </div>
   );
 }

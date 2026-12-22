@@ -32,7 +32,7 @@ export default function Page() {
         <li>The account includes a free compliance self-assessment. During an assignment, it gives access to the file shared with Equimarge: information requests, document upload, deliverables, action plan, record of processing and risk map, which can be exported to Excel.</li>
         <li>The compliance tools help you organise your work. They do not constitute legal advice and do not guarantee the compliance of your company, which remains responsible for its obligations.</li>
         <li>The tool is provided without any guarantee of permanent availability. Equimarge may suspend an account that is used abusively.</li>
-        <li>You can delete your account at any time from the “Mon compte” (My account) page of the website or iPhone app, or by writing to <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>. The file of a completed assignment is kept as described in the <Link href="/en/privacy">privacy policy</Link>.</li>
+        <li>You can delete your account at any time from the “Settings” page of your account on the website or the “Mon compte” (My account) page of the iPhone app, or by writing to <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>. The file of a completed assignment is kept as described in the <Link href="/en/privacy">privacy policy</Link>.</li>
       </ul>
 
       <h2>3. Services</h2>

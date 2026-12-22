@@ -87,7 +87,7 @@ export default function RequestForm({ lang, t, choices, userId, defaultEmail, de
         </p>
         {userId && (
           <p className="note" style={{ margin: 0 }}>
-            {t.follow} <Link href="/tableau-de-bord/demandes">{t.followLink}</Link>
+            {t.follow} <Link href={pathFor('spaceRequests', lang)}>{t.followLink}</Link>
           </p>
         )}
       </div>

@@ -17,7 +17,7 @@ export default function Page() {
         <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a> o llame al <a href={CONTACT_TEL}>{CONTACT_PHONE_INTL}</a>. Por lo
         general respondemos en un día hábil.
       </p>
-      <p>Por ahora, la cuenta de cliente y la aplicación solo están disponibles en francés. A continuación se indican los nombres en francés.</p>
+      <p>El sitio web está disponible en español. Por ahora, la aplicación solo está en francés: a continuación se indican sus nombres en francés.</p>
 
       <h2>Iniciar sesión</h2>
       <p>
@@ -29,8 +29,8 @@ export default function Page() {
 
       <h2>Responder a una solicitud y enviar un documento</h2>
       <p>
-        En la pestaña «Demandes» (Solicitudes), escriba su respuesta y adjunte un documento: archivo PDF, Word o Excel, imagen o
-        foto tomada con el iPhone (10 MB como máximo). Los documentos se guardan en el espacio privado de su expediente: solo
+        En el sitio web, abra «Mi expediente» y después «Preguntas». En la aplicación, abra la pestaña «Demandes» (Solicitudes).
+        Escriba su respuesta y adjunte un documento: archivo PDF, Word o Excel, imagen o foto tomada con el iPhone (10 MB como máximo). Los documentos se guardan en el espacio privado de su expediente: solo
         usted y Equimarge tienen acceso. El envío de documentos y la mensajería se activan desde el inicio de su encargo.
       </p>
 
@@ -43,8 +43,8 @@ export default function Page() {
 
       <h2>Eliminar su cuenta</h2>
       <p>
-        En la aplicación o en el sitio web, abra «Mon compte» (Mi cuenta) y después «Supprimer mon compte» (Eliminar mi cuenta).
-        La eliminación es inmediata. La <Link href="/es/privacidad">política de privacidad</Link> detalla qué se borra y qué se
+        En el sitio web, abra «Ajustes» en su cuenta y después «Eliminar mi cuenta». En la aplicación, abra «Mon compte» (Mi
+        cuenta) y después «Supprimer mon compte» (Eliminar mi cuenta). La eliminación es inmediata. La <Link href="/es/privacidad">política de privacidad</Link> detalla qué se borra y qué se
         conserva.
       </p>
     </article>

@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { ArrowRight, Download } from '@/components/icons';
-import { DOMAINS, domainScores, globalScore, isMission, MAX_FILE_SIZE, scoreLevel, storageName, todayISO } from '@/lib/conformite.mjs';
+import { DOMAINS, domainScores, globalScore, isMission, labelIn, MAX_FILE_SIZE, scoreLevel, storageName, todayISO } from '@/lib/conformite.mjs';
+import { fill, pathFor, plural } from '@/lib/i18n.mjs';
 import Overview from './Overview';
 import Questionnaire from './Questionnaire';
 import Actions from './Actions';
@@ -15,6 +16,10 @@ import Messages from './Messages';
 import { downloadWorkbook } from './excel';
 import { openUrl } from '@/lib/platform';
 
+// Textes : ce que le client lit sur le site vient de `t` (section `dossier` de lib/texts/espace), dans sa langue. Ce que
+// seuls le poste de travail ou l'application iPhone affichent reste écrit en français dans ces composants.
+
+// Onglets du poste de travail et de l'application ; ceux du client sur le site sont dans `t.tabs`
 const TAB_LABELS = {
   bord: 'Tableau de bord',
   infos: 'Demandes d’informations',
@@ -26,8 +31,6 @@ const TAB_LABELS = {
   risques: 'Risques',
   livrables: 'Livrables',
 };
-// Libellés propres à l'espace client sur le site
-const CLIENT_LABELS = { infos: 'Questions', documents: 'Documents à déposer', livrables: 'Livrables', messages: 'Messages' };
 // Onglets selon le rôle : Equimarge (admin) réalise la mission et voit tout ; le client ne voit que
 // ce qui a déjà du contenu (le plan, le registre et les risques apparaissent quand Equimarge les a établis).
 // Sur le site, le client a quatre onglets : questions, documents à déposer, livrables, messages. Le plan d'action,
@@ -45,14 +48,10 @@ const APP_TABS = [
   { key: 'documents', label: 'Documents' },
   { key: 'messages', label: 'Messages' },
 ];
-const MESSAGE_ERRORS = {
-  trop_de_messages: 'Trop de messages en peu de temps : réessayez dans une heure.',
-  acces_refuse: 'La messagerie n’est pas encore ouverte pour ce dossier.',
-  limite_de_lignes: 'Ce dossier a atteint le nombre maximal de messages.',
-};
-function messageError(error) {
-  const key = Object.keys(MESSAGE_ERRORS).find((k) => error?.message?.includes(k));
-  return key ? MESSAGE_ERRORS[key] : 'Message non envoyé. Vérifiez votre connexion et réessayez.';
+// La base refuse un message par un code (trop_de_messages…), expliqué au client dans sa langue
+function messageError(t, error) {
+  const key = Object.keys(t.messageErrors).find((k) => error?.message?.includes(k));
+  return t.messageErrors[key] || t.messageErrors.other;
 }
 // Filtre par domaine : seulement sur les listes longues (plan d'action, risques)
 const FILTERED_TABS = new Set(['actions', 'risques']);
@@ -74,9 +73,13 @@ function newId() {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
-// offline : aperçu sans base (rien n'est enregistré).
+// État de l'enregistrement : un de ces deux mots, ou le message d'erreur à afficher
+const SAVED = 'saved';
+const SAVING = 'saving';
+
+// t : textes dans la langue de la page. offline : aperçu sans base (rien n'est enregistré).
 // app : présent dans l'application mobile ({ onAccount, requestedTab, demo }) : onglets en bas de l'écran.
-export default function Workspace({ role = 'client', dossier, initial, setupMissing = false, offline = false, app = null, initialTab = null }) {
+export default function Workspace({ role = 'client', t, dossier, initial, setupMissing = false, offline = false, app = null, initialTab = null }) {
   const supabase = useMemo(() => (offline ? null : createClient()), [offline]);
   const admin = role === 'admin';
   const mission = isMission(dossier);
@@ -92,7 +95,7 @@ export default function Workspace({ role = 'client', dossier, initial, setupMiss
   });
   const [messages, setMessages] = useState(initial.messages || []);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [saveState, setSaveState] = useState('Enregistré');
+  const [saveState, setSaveState] = useState(SAVED);
   // L'état d'enregistrement ne s'affiche qu'après la première modification
   const [touched, setTouched] = useState(false);
   const today = useMemo(() => todayISO(), []);
@@ -108,19 +111,17 @@ export default function Workspace({ role = 'client', dossier, initial, setupMiss
   function begin() {
     pending.current += 1;
     setTouched(true);
-    setSaveState('Enregistrement…');
+    setSaveState(SAVING);
   }
   function end(error, message) {
     if (error) {
       failure.current =
         message ||
-        (error.message?.includes('limite_de_lignes')
-          ? 'Limite de lignes atteinte pour ce dossier.'
-          : "Échec de l'enregistrement. Vérifiez votre connexion.");
+        (error.message?.includes('limite_de_lignes') ? t.rowLimit : t.saveFailed);
     }
     pending.current -= 1;
     if (pending.current === 0) {
-      setSaveState(failure.current || 'Enregistré');
+      setSaveState(failure.current || SAVED);
       failure.current = null;
     }
   }
@@ -181,7 +182,7 @@ export default function Workspace({ role = 'client', dossier, initial, setupMiss
       .insert({ dossier_id: dossier.id, body })
       .select('id,from_admin,body,read_at,created_at')
       .single();
-    if (error) return messageError(error);
+    if (error) return messageError(t, error);
     setMessages((l) => (l.some((m) => m.id === data.id) ? l : [...l, data]));
     return null;
   }
@@ -271,7 +272,7 @@ export default function Workspace({ role = 'client', dossier, initial, setupMiss
     if (supabase) {
       begin();
       const { error } = await supabase.rpc('answer_info_request', { i: id, reply: text });
-      end(error, error && 'Réponse non envoyée. Réessayez.');
+      end(error, error && t.replyFailed);
       if (error) return;
     }
     setLists((l) => ({ ...l, infos: l.infos.map((r) => (r.id === id ? { ...r, ...patch } : r)) }));
@@ -279,7 +280,7 @@ export default function Workspace({ role = 'client', dossier, initial, setupMiss
 
   // ---------- Documents (espace de stockage privé « dossiers ») ----------
   async function upload(file, { kind = admin ? 'Livrable' : 'Client', requestId = null } = {}) {
-    if (file.size > MAX_FILE_SIZE) return setSaveState('Fichier trop lourd : 10 Mo au plus.');
+    if (file.size > MAX_FILE_SIZE) return setSaveState(t.tooHeavy);
     const id = newId();
     const row = {
       id,
@@ -293,11 +294,11 @@ export default function Workspace({ role = 'client', dossier, initial, setupMiss
     if (supabase) {
       begin();
       const { error: sent } = await supabase.storage.from('dossiers').upload(row.path, file, { contentType: file.type || undefined });
-      if (sent) return end(sent, 'Document non envoyé : vérifiez son format (PDF, Word, Excel, image, texte).');
+      if (sent) return end(sent, t.uploadFailed);
       const { error } = await supabase.from('dossier_documents').insert(row);
       if (error) {
         if (admin) await supabase.storage.from('dossiers').remove([row.path]);
-        return end(error, 'Document non enregistré. Réessayez.');
+        return end(error, t.saveDocFailed);
       }
       end(null);
     }
@@ -307,7 +308,7 @@ export default function Workspace({ role = 'client', dossier, initial, setupMiss
   async function openDoc(doc) {
     if (!supabase) return setSaveState('Aperçu : les documents ne sont pas téléchargeables.');
     const { data, error } = await supabase.storage.from('dossiers').createSignedUrl(doc.path, 60, { download: doc.name });
-    if (error) return setSaveState('Téléchargement impossible : ' + error.message);
+    if (error) return setSaveState(fill(t.downloadFailed, { error: error.message }));
     openUrl(data.signedUrl);
   }
 
@@ -323,11 +324,12 @@ export default function Workspace({ role = 'client', dossier, initial, setupMiss
     setLists((l) => ({ ...l, documents: l.documents.filter((d) => d.id !== doc.id) }));
   }
 
-  const saveClass = saveState === 'Enregistré' ? 'save' : saveState === 'Enregistrement…' ? 'save busy' : 'save bad';
+  const saveClass = saveState === SAVED ? 'save' : saveState === SAVING ? 'save busy' : 'save bad';
+  const saveText = saveState === SAVED ? t.saved : saveState === SAVING ? t.saving : saveState;
   const status = app?.demo ? null : !supabase ? (
     <span className="save">Aperçu : rien n’est enregistré</span>
-  ) : touched || saveState !== 'Enregistré' ? (
-    <span className={saveClass} aria-live="polite">{saveState}</span>
+  ) : touched || saveState !== SAVED ? (
+    <span className={saveClass} aria-live="polite">{saveText}</span>
   ) : null;
   const filtered = (list) => list.filter((x) => !domain || x.domain === domain);
   const pendingInfos = lists.infos.filter((i) => i.status === 'À fournir').length;
@@ -351,10 +353,7 @@ export default function Workspace({ role = 'client', dossier, initial, setupMiss
   }, [supabase, mission, current, unread, admin, dossier?.id]);
 
   const setupError = setupMissing && (
-    <p className="err" role="alert">
-      Les tables des dossiers n’existent pas encore dans la base : relancez le fichier supabase/schema.sql dans Supabase
-      (SQL Editor), puis rechargez la page.
-    </p>
+    <p className="err" role="alert">{t.setupMissing}</p>
   );
 
   // ---------- Client sans mission : un seul écran, le questionnaire guidé ----------
@@ -362,21 +361,16 @@ export default function Workspace({ role = 'client', dossier, initial, setupMiss
     return (
       <div className="stack">
         {setupError}
-        <DiagnosticSummary scores={scores} status={status} />
-        <Questionnaire answers={answers} scores={scores} domain="" actions={[]} canPlan={false} onAnswer={answer} onAddActions={addRecommended} />
+        <DiagnosticSummary t={t} scores={scores} status={status} />
+        <Questionnaire t={t} answers={answers} scores={scores} domain="" actions={[]} canPlan={false} onAnswer={answer} onAddActions={addRecommended} />
         <div className="panel callout row" style={{ justifyContent: 'space-between' }}>
           <div style={{ minWidth: 0, flex: '1 1 300px' }}>
-            <h2 style={{ marginBottom: 4 }}>Confiez votre mise en conformité à Equimarge</h2>
-            <p className="note" style={{ margin: 0 }}>
-              Vous nous transmettez les informations, nous réalisons registre, procédures et plan d’action, et vous suivez
-              l’avancement ici.
-            </p>
+            <h2 style={{ marginBottom: 4 }}>{t.offerTitle}</h2>
+            <p className="note" style={{ margin: 0 }}>{t.offerText}</p>
           </div>
-          <Link className="btn" href="/contact">Demander un devis <ArrowRight size={18} /></Link>
+          <Link className="btn" href={pathFor('contact', t.lang)}>{t.offerButton} <ArrowRight size={18} /></Link>
         </div>
-        <p className="note" style={{ margin: 0 }}>
-          Cet auto-diagnostic donne des repères d’organisation ; il ne constitue pas une consultation juridique.
-        </p>
+        <p className="note" style={{ margin: 0 }}>{t.disclaimer}</p>
       </div>
     );
   }
@@ -391,18 +385,18 @@ export default function Workspace({ role = 'client', dossier, initial, setupMiss
         status && <div className="row ws-tools">{status}</div>
       ) : (
         <div className="ws-bar">
-          <div className="tabs" role="tablist" aria-label="Outils du dossier">
-            {tabs.map((t) => (
-              <button key={t} type="button" role="tab" id={`tab-${t}`} aria-selected={current === t} aria-controls="ws-panel" onClick={() => setTab(t)}>
-                {(clientWeb && CLIENT_LABELS[t]) || TAB_LABELS[t]}
-                {t === 'infos' && pendingInfos > 0 && <span className="tab-count">{pendingInfos}</span>}
-                {t === 'messages' && unread > 0 && <span className="tab-count">{unread}</span>}
+          <div className="tabs" role="tablist" aria-label={t.tools}>
+            {tabs.map((k) => (
+              <button key={k} type="button" role="tab" id={`tab-${k}`} aria-selected={current === k} aria-controls="ws-panel" onClick={() => setTab(k)}>
+                {clientWeb ? t.tabs[k] : TAB_LABELS[k]}
+                {k === 'infos' && pendingInfos > 0 && <span className="tab-count">{pendingInfos}</span>}
+                {k === 'messages' && unread > 0 && <span className="tab-count">{unread}</span>}
               </button>
             ))}
           </div>
           <span className="row ws-tools">
             {status}
-            <button type="button" className="btn ghost sm" onClick={() => downloadWorkbook({ answers, ...lists }, dossier.company)}>
+            <button type="button" className="btn ghost sm" onClick={() => downloadWorkbook(t, { answers, ...lists }, dossier.company)}>
               <Download size={16} />Excel
             </button>
           </span>
@@ -443,6 +437,7 @@ export default function Workspace({ role = 'client', dossier, initial, setupMiss
         )}
         {current === 'diagnostic' && (
           <Questionnaire
+            t={t}
             answers={answers}
             scores={scores}
             domain=""
@@ -455,6 +450,7 @@ export default function Workspace({ role = 'client', dossier, initial, setupMiss
         {current === 'infos' && clientWeb && (
           <div className="stack">
             <InfoRequests
+              t={t}
               items={lists.infos}
               documents={lists.documents}
               role={role}
@@ -467,15 +463,16 @@ export default function Workspace({ role = 'client', dossier, initial, setupMiss
               onOpenDoc={openDoc}
             />
             <details className="panel">
-              <summary><b>Votre auto-diagnostic</b></summary>
+              <summary><b>{t.yourAssessment}</b></summary>
               <div style={{ marginTop: 16 }}>
-                <Questionnaire answers={answers} scores={scores} domain="" actions={lists.actions} canPlan={false} onAnswer={answer} onAddActions={addRecommended} />
+                <Questionnaire t={t} answers={answers} scores={scores} domain="" actions={lists.actions} canPlan={false} onAnswer={answer} onAddActions={addRecommended} />
               </div>
             </details>
           </div>
         )}
         {current === 'infos' && !clientWeb && (
           <InfoRequests
+            t={t}
             items={lists.infos}
             documents={lists.documents}
             role={role}
@@ -489,19 +486,20 @@ export default function Workspace({ role = 'client', dossier, initial, setupMiss
           />
         )}
         {current === 'documents' && (
-          <Documents documents={lists.documents} infos={lists.infos} role={role} offline={!supabase} only={clientWeb ? 'Client' : null} onUpload={upload} onOpen={openDoc} onRemove={removeDoc} />
+          <Documents t={t} documents={lists.documents} infos={lists.infos} role={role} offline={!supabase} only={clientWeb ? 'Client' : null} onUpload={upload} onOpen={openDoc} onRemove={removeDoc} />
         )}
         {current === 'livrables' && (
           <div className="stack">
-            <Documents documents={lists.documents} infos={lists.infos} role={role} offline={!supabase} only="Livrable" onUpload={upload} onOpen={openDoc} onRemove={removeDoc} />
-            {lists.actions.length > 0 && <Actions actions={lists.actions} domain="" today={today} readOnly onAdd={() => {}} onUpdate={() => {}} onRemove={() => {}} />}
-            {lists.records.length > 0 && <Register records={lists.records} readOnly onAdd={() => {}} onUpdate={() => {}} onRemove={() => {}} />}
-            {lists.risks.length > 0 && <Risks risks={lists.risks} domain="" readOnly onAdd={() => {}} onUpdate={() => {}} onRemove={() => {}} />}
+            <Documents t={t} documents={lists.documents} infos={lists.infos} role={role} offline={!supabase} only="Livrable" onUpload={upload} onOpen={openDoc} onRemove={removeDoc} />
+            {lists.actions.length > 0 && <Actions t={t} actions={lists.actions} domain="" today={today} readOnly onAdd={() => {}} onUpdate={() => {}} onRemove={() => {}} />}
+            {lists.records.length > 0 && <Register t={t} records={lists.records} readOnly onAdd={() => {}} onUpdate={() => {}} onRemove={() => {}} />}
+            {lists.risks.length > 0 && <Risks t={t} risks={lists.risks} domain="" readOnly onAdd={() => {}} onUpdate={() => {}} onRemove={() => {}} />}
           </div>
         )}
-        {current === 'messages' && <Messages role={role} messages={messages} canWrite={admin || mission} onSend={sendMessage} />}
+        {current === 'messages' && <Messages t={t} role={role} messages={messages} canWrite={admin || mission} onSend={sendMessage} />}
         {current === 'actions' && (
           <Actions
+            t={t}
             actions={lists.actions}
             domain={domain}
             today={today}
@@ -513,6 +511,7 @@ export default function Workspace({ role = 'client', dossier, initial, setupMiss
         )}
         {current === 'registre' && (
           <Register
+            t={t}
             records={lists.records}
             readOnly={!admin}
             onAdd={(row) => add('records', [row])}
@@ -522,6 +521,7 @@ export default function Workspace({ role = 'client', dossier, initial, setupMiss
         )}
         {current === 'risques' && (
           <Risks
+            t={t}
             risks={lists.risks}
             domain={domain}
             readOnly={!admin}
@@ -546,9 +546,9 @@ export default function Workspace({ role = 'client', dossier, initial, setupMiss
           counts={{ infos: pendingInfos, messages: unread }}
           moreOpen={moreOpen}
           onMore={setMoreOpen}
-          onTab={(t) => {
+          onTab={(k) => {
             setMoreOpen(false);
-            setTab(t);
+            setTab(k);
             window.scrollTo(0, 0);
           }}
           onAccount={() => {
@@ -614,9 +614,10 @@ function TabIcon({ name }) {
 }
 
 // En-tête de l'auto-diagnostic : progression et score, avec le détail par domaine dès la première réponse.
-function DiagnosticSummary({ scores, status }) {
-  const answered = scores.reduce((t, s) => t + s.answered, 0);
-  const total = scores.reduce((t, s) => t + s.total, 0);
+function DiagnosticSummary({ t, scores, status }) {
+  const answered = scores.reduce((sum, s) => sum + s.answered, 0);
+  const total = scores.reduce((sum, s) => sum + s.total, 0);
+  const percent = (v) => fill(t.percent, { n: Math.round(v * 100) });
   const score = globalScore(scores);
   const level = scoreLevel(score);
   const evaluated = scores.filter((s) => s.score !== null);
@@ -625,15 +626,15 @@ function DiagnosticSummary({ scores, status }) {
     <section className="panel diag-summary">
       <div className="diag-head">
         <div>
-          <span className="mini">Votre score</span>
+          <span className="mini">{t.score}</span>
           <div className="diag-score">
-            <b>{score === null ? '–' : `${Math.round(score * 100)} %`}</b>
-            {score !== null && <span className={'pill ' + level.state}>{level.label}</span>}
+            <b>{score === null ? '–' : percent(score)}</b>
+            {score !== null && <span className={'pill ' + level.state}>{labelIn(t, level.label)}</span>}
           </div>
         </div>
         <div className="diag-progress">
           <span className="row" style={{ justifyContent: 'space-between' }}>
-            <span className="note">{answered === 0 ? 'Environ 10 minutes, 6 domaines' : `${answered} réponse${answered > 1 ? 's' : ''} sur ${total}`}</span>
+            <span className="note">{answered === 0 ? t.duration : plural(t.answered, answered, t.lang, { total })}</span>
             {status}
           </span>
           <span className="track" aria-hidden="true"><span className="fill" style={{ width: `${(answered / total) * 100}%` }} /></span>
@@ -645,9 +646,9 @@ function DiagnosticSummary({ scores, status }) {
             const l = scoreLevel(s.score);
             return (
               <div key={s.key} className="bar">
-                <span>{s.label}</span>
+                <span>{labelIn(t, s.label)}</span>
                 <span className="track"><span className="fill" style={{ width: `${s.score * 100}%` }} /></span>
-                <span className={'pill ' + l.state}>{Math.round(s.score * 100)}&nbsp;%</span>
+                <span className={'pill ' + l.state}>{percent(s.score)}</span>
               </div>
             );
           })}

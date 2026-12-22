@@ -32,7 +32,7 @@ export default function Page() {
         <li>La cuenta incluye un autodiagnóstico de cumplimiento gratuito. Durante un encargo, da acceso al expediente compartido con Equimarge: solicitudes de información, envío de documentos, entregables, plan de acción, registro de tratamientos y mapa de riesgos, exportables a Excel.</li>
         <li>Las herramientas de cumplimiento ayudan a organizar su trabajo. No constituyen asesoramiento jurídico ni garantizan el cumplimiento de su empresa, que sigue siendo responsable de sus obligaciones.</li>
         <li>La herramienta se ofrece sin garantía de disponibilidad permanente. Equimarge puede suspender una cuenta que se utilice de forma abusiva.</li>
-        <li>Puede eliminar su cuenta en cualquier momento desde la página «Mon compte» (Mi cuenta) del sitio web o de la aplicación para iPhone, o escribiendo a <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>. El expediente de un encargo realizado se conserva según la <Link href="/es/privacidad">política de privacidad</Link>.</li>
+        <li>Puede eliminar su cuenta en cualquier momento desde la página «Ajustes» de su cuenta en el sitio web o la página «Mon compte» (Mi cuenta) de la aplicación para iPhone, o escribiendo a <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>. El expediente de un encargo realizado se conserva según la <Link href="/es/privacidad">política de privacidad</Link>.</li>
       </ul>
 
       <h2>3. Servicios</h2>

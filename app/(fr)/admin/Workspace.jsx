@@ -5,7 +5,10 @@ import { createClient } from '@/lib/supabase/client';
 import { AUTOMATION, COMPLIANCE, STATUSES, companySize, poleOf } from '@/components/offers';
 import { CONTACT_EMAIL, CONTACT_PHONE } from '@/lib/contact';
 import { buildXlsx } from '@/lib/xlsx.mjs';
+import { requestsSheet } from '@/lib/classeurs.mjs';
+import { downloadBlob, XLSX_TYPE } from '@/lib/telecharger';
 import Alerts, { showLocalNotification } from './Alerts';
+import Backup, { BackupReminder } from './Backup';
 import {
   Alert, ArrowLeft, Calendar, Check, Clock, Copy, External, Mail, Phone, Search, Wallet,
 } from '@/components/icons';
@@ -86,28 +89,7 @@ function mailto(kind, r, t) {
 
 // Classeur Excel des demandes affichées (filtres appliqués) : suivi commercial, comptabilité, archives
 function exportRequests(list, tracking) {
-  const rows = [
-    ['Reçue le', 'Entreprise', 'SIREN', 'Contact', 'E-mail', 'Téléphone', 'Pôle', 'Domaines', 'Statut', 'Devis (€ HT)', 'Prochaine action', 'Pour le', 'Secteur', 'Effectif', "Chiffre d'affaires", 'Message'],
-    ...list.map((r) => {
-      const t = tracking[r.id] || {};
-      return [
-        new Date(r.created_at).toLocaleDateString('sv-SE'), r.company, r.siren || '', r.contact_name, r.email, r.phone || '',
-        poleOf(r.offer), (r.topics || []).join(', '), r.status, t.amount === null || t.amount === undefined ? '' : Number(t.amount),
-        t.next_action || '', t.next_action_at || '', r.sector || '', companySize(r.revenue_band).headcount, companySize(r.revenue_band).revenue, r.message || '',
-      ];
-    }),
-  ];
-  const blob = new Blob([buildXlsx([{ name: 'Demandes', widths: [11, 28, 11, 22, 28, 15, 13, 34, 13, 12, 30, 11, 24, 20, 16, 60], rows }])], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `demandes-equimarge-${today()}.xlsx`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadBlob(new Blob([buildXlsx([requestsSheet(list, tracking)])], { type: XLSX_TYPE }), `demandes-equimarge-${today()}.xlsx`);
 }
 
 function briefForClaude(r, t, notes) {
@@ -257,6 +239,7 @@ export default function Workspace({ initialRequests, initialTracking, initialSel
           <span className={'live' + (live ? ' on' : '')} title="Les nouvelles demandes s'affichent sans recharger la page">
             {live ? 'En direct' : 'Connexion…'}
           </span>
+          <BackupReminder />
           <Alerts supabase={supabase} />
         </div>
       </div>
@@ -370,6 +353,7 @@ export default function Workspace({ initialRequests, initialTracking, initialSel
         </section>
       </div>
 
+      <Backup supabase={supabase} />
       {children}
     </div>
   );

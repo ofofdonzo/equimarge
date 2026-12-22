@@ -26,6 +26,10 @@ Le visiteur choisit sa langue dans l'en-tête (ou le menu du téléphone) et en 
 
 Une demande de devis envoyée depuis le site anglais ou espagnol est enregistrée en français (offres, secteur, effectif) ; la première ligne de son message indique la langue du visiteur.
 
+## Sauvegarder
+
+L'offre gratuite de Supabase ne sauvegarde rien, et les offres payantes ne sauvegardent pas les fichiers déposés. Une fois par semaine, ouvrez `/admin` sur un ordinateur et cliquez **Tout sauvegarder** : une archive ZIP datée se télécharge, avec un fichier JSON par table, un classeur Excel, les documents rangés par client et `restaurer.sql`. Le poste de travail affiche la date de la dernière sauvegarde faite sur l'appareil et un rappel au-delà de 7 jours. Si une table ou un fichier n'a pas pu être lu, c'est écrit à l'écran et dans `LISEZ-MOI.txt`, qui donne aussi la marche à suivre pour restaurer. Les comptes de connexion ne sont pas inclus. L'archive contient des données personnelles : rangez-la sur un disque chiffré, jamais dans ce dépôt (il est public). Les tables sauvegardées sont listées dans `lib/sauvegarde.mjs`.
+
 ## Mise en ligne, pas à pas
 
 Comptez une heure. Tout se fait depuis un navigateur, sur ordinateur de préférence.

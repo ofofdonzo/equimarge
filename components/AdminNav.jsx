@@ -1,9 +1,10 @@
 import Link from 'next/link';
 
-// Navigation du poste de travail : les demandes reçues, puis les dossiers clients.
+// Navigation du poste de travail : les demandes reçues, les dossiers clients, l'agenda.
 const TABS = [
   { key: 'demandes', href: '/admin', label: 'Demandes' },
   { key: 'clients', href: '/admin/clients', label: 'Dossiers clients' },
+  { key: 'agenda', href: '/admin/agenda', label: 'Agenda' },
 ];
 
 export default function AdminNav({ current }) {

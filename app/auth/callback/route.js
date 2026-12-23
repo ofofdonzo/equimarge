@@ -5,9 +5,11 @@ import { DEFAULT_LANG, isLang, pathFor } from '@/lib/i18n.mjs';
 export async function GET(request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
+  const lang = isLang(searchParams.get('langue')) ? searchParams.get('langue') : DEFAULT_LANG;
+  const space = pathFor('space', lang);
   const asked = searchParams.get('suite');
-  const suite = asked || '/tableau-de-bord';
-  const safe = suite.startsWith('/') && !suite.startsWith('//') && !suite.startsWith('/\\') ? suite : '/tableau-de-bord';
+  const suite = asked || space;
+  const safe = suite.startsWith('/') && !suite.startsWith('//') && !suite.startsWith('/\\') ? suite : space;
 
   if (code) {
     const supabase = await createClient();
@@ -22,6 +24,5 @@ export async function GET(request) {
     }
   }
   // Lien expiré, déjà utilisé ou incomplet : la page de connexion l'explique
-  const lang = searchParams.get('langue');
-  return NextResponse.redirect(`${origin}${pathFor('login', isLang(lang) ? lang : DEFAULT_LANG)}?erreur=lien`);
+  return NextResponse.redirect(`${origin}${pathFor('login', lang)}?erreur=lien`);
 }

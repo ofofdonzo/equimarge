@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import DeletionNotice, { DELETE_WORD } from '@/components/DeletionNotice';
+import DeletionNotice from '@/components/DeletionNotice';
 import { CONTACT_EMAIL, CONTACT_MAILTO } from '@/lib/contact';
+import texts from '@/lib/texts/espace/fr.mjs';
 import { SITE } from './config';
 import { openUrl } from './platform';
 import { disablePush, enablePush, pushAvailable, pushPermission } from './push';
 
+const DELETE_WORD = texts.deletion.word;
 const LINKS = [
   ['Politique de confidentialité', '/confidentialite'],
   ['Conditions générales', '/conditions-generales'],
@@ -99,7 +101,7 @@ export default function Account({ supabase, session, onOpenTab, onSignedOut }) {
 
       <section className="panel">
         <h2>Supprimer mon compte</h2>
-        <DeletionNotice />
+        <DeletionNotice t={texts.deletion} />
         {!confirming ? (
           <button type="button" className="btn ghost danger block" style={{ marginTop: 14 }} onClick={() => setConfirming(true)}>
             Supprimer mon compte…

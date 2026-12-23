@@ -1,8 +1,7 @@
+import { isPrivatePath, langOfPath, pathFor } from '@/lib/i18n.mjs';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/supabase/config';
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
-
-const PROTECTED = ['/tableau-de-bord', '/admin'];
 
 export async function middleware(request) {
   let response = NextResponse.next({ request });
@@ -30,10 +29,11 @@ export async function middleware(request) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  // Sans session, un espace privé renvoie à la page de connexion de la même langue
   const path = request.nextUrl.pathname;
-  if (!user && PROTECTED.some((p) => path.startsWith(p))) {
+  if (!user && isPrivatePath(path)) {
     const url = request.nextUrl.clone();
-    url.pathname = '/connexion';
+    url.pathname = pathFor('login', langOfPath(path));
     url.searchParams.set('suite', path);
     return NextResponse.redirect(url);
   }
@@ -41,9 +41,9 @@ export async function middleware(request) {
   return response;
 }
 
-// Le middleware ne tourne que là où la session sert côté serveur : espaces privés, et page Contact de chaque langue
-// (son formulaire préremplit l'e-mail du client connecté). Les autres pages restent statiques.
+// Le middleware ne tourne que là où la session sert côté serveur : espaces privés et page Contact, dans chaque langue
+// (le formulaire de contact préremplit l'e-mail du client connecté). Les autres pages restent statiques.
 // Next.js lit cette liste au build : les adresses y sont écrites en toutes lettres (les mêmes que dans lib/i18n.mjs).
 export const config = {
-  matcher: ['/tableau-de-bord/:path*', '/admin/:path*', '/contact', '/en/contact', '/es/contacto'],
+  matcher: ['/tableau-de-bord/:path*', '/en/dashboard/:path*', '/es/panel/:path*', '/admin/:path*', '/contact', '/en/contact', '/es/contacto'],
 };

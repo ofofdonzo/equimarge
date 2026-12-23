@@ -36,7 +36,7 @@ export default function AuthNav({ lang, t }) {
             <span className="hide-sm">{t.signOut}</span>
           </button>
         </form>
-        <Link href={admin ? '/admin' : '/tableau-de-bord'} className="btn ghost sm">
+        <Link href={admin ? '/admin' : pathFor('space', lang)} className="btn ghost sm">
           {admin ? t.workspace : t.space}
         </Link>
       </>

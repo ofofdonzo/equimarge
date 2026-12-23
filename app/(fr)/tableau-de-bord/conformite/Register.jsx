@@ -1,18 +1,18 @@
 'use client';
 import { useState } from 'react';
 import { Plus } from '@/components/icons';
-import { LEGAL_BASES } from '@/lib/conformite.mjs';
+import { labelIn, LEGAL_BASES } from '@/lib/conformite.mjs';
 
-// Champs du registre des activités de traitement (article 30 du RGPD)
+// Champs du registre des activités de traitement (article 30 du RGPD) ; libellés et exemples : `register.fields` dans `t`
 const FIELDS = [
-  { key: 'name', label: 'Nom du traitement', max: 200, placeholder: 'ex. Gestion des clients' },
-  { key: 'purpose', label: 'Finalité', max: 1000, area: true, placeholder: 'À quoi servent les données ?' },
-  { key: 'data_subjects', label: 'Personnes concernées', max: 500, placeholder: 'ex. clients, salariés, prospects' },
-  { key: 'data_categories', label: 'Catégories de données', max: 1000, area: true, placeholder: 'ex. identité, coordonnées, données de facturation' },
-  { key: 'recipients', label: 'Destinataires', max: 1000, area: true, placeholder: 'Services internes, prestataires, organismes' },
-  { key: 'transfers', label: 'Transferts hors de l’Union européenne', max: 500, placeholder: 'Pays et garanties, ou « aucun »' },
-  { key: 'retention', label: 'Durée de conservation', max: 500, placeholder: 'ex. 3 ans après le dernier contact' },
-  { key: 'security', label: 'Mesures de sécurité', max: 1000, area: true, placeholder: 'ex. accès par mot de passe, sauvegardes, chiffrement' },
+  { key: 'name', max: 200 },
+  { key: 'purpose', max: 1000, area: true },
+  { key: 'data_subjects', max: 500 },
+  { key: 'data_categories', max: 1000, area: true },
+  { key: 'recipients', max: 1000, area: true },
+  { key: 'transfers', max: 500 },
+  { key: 'retention', max: 500 },
+  { key: 'security', max: 1000, area: true },
 ];
 
 const EMPTY = {
@@ -21,7 +21,9 @@ const EMPTY = {
 };
 
 // readOnly : le client consulte le registre tenu par Equimarge sans pouvoir le modifier.
-export default function Register({ records, readOnly = false, onAdd, onUpdate, onRemove }) {
+// t : textes dans la langue de la page (voir Workspace.jsx).
+export default function Register({ t, records, readOnly = false, onAdd, onUpdate, onRemove }) {
+  const tr = t.register;
   const [open, setOpen] = useState(null);
 
   async function add() {
@@ -32,17 +34,14 @@ export default function Register({ records, readOnly = false, onAdd, onUpdate, o
   return (
     <section className="panel">
       <div className="panel-head">
-        <h2>Registre des activités de traitement</h2>
+        <h2>{tr.title}</h2>
         {!readOnly && <button className="btn ghost sm" type="button" onClick={add}><Plus size={16} />Ajouter un traitement</button>}
       </div>
-      <p className="note" style={{ marginTop: 0 }}>
-        Une fiche par traitement de données personnelles (article 30 du RGPD) : gestion des clients, paie, prospection,
-        vidéoprotection… La CNIL peut demander ce registre lors d’un contrôle.
-      </p>
+      <p className="note" style={{ marginTop: 0 }}>{tr.note}</p>
       {records.length === 0 ? (
         <div className="empty">
           <p className="note">
-            {readOnly ? 'Equimarge n’a pas encore établi votre registre.' : 'Aucun traitement recensé. Commencez par celui que vous utilisez le plus.'}
+            {readOnly ? tr.none : 'Aucun traitement recensé. Commencez par celui que vous utilisez le plus.'}
           </p>
         </div>
       ) : (
@@ -50,32 +49,32 @@ export default function Register({ records, readOnly = false, onAdd, onUpdate, o
           {records.map((r) => (
             <details key={r.id} className="record" open={open === r.id} onToggle={(e) => e.currentTarget.open && setOpen(r.id)}>
               <summary>
-                <span className="record-name">{r.name || 'Traitement sans nom'}</span>
+                <span className="record-name">{r.name || tr.unnamed}</span>
                 <span className="row" style={{ gap: 8 }}>
-                  {r.sensitive && <span className="pill warn">Données sensibles</span>}
-                  <span className="pill none">{r.legal_basis}</span>
+                  {r.sensitive && <span className="pill warn">{tr.sensitivePill}</span>}
+                  <span className="pill none">{labelIn(t, r.legal_basis)}</span>
                 </span>
               </summary>
               <fieldset className="plain grid2 record-body" disabled={readOnly}>
                 {FIELDS.map((f) => (
                   <div key={f.key} className="field">
-                    <label htmlFor={`${f.key}-${r.id}`}>{f.label}</label>
+                    <label htmlFor={`${f.key}-${r.id}`}>{tr.fields[f.key].label}</label>
                     {f.area ? (
-                      <textarea id={`${f.key}-${r.id}`} rows={2} maxLength={f.max} placeholder={f.placeholder} value={r[f.key]} onChange={(e) => onUpdate(r.id, { [f.key]: e.target.value })} />
+                      <textarea id={`${f.key}-${r.id}`} rows={2} maxLength={f.max} placeholder={tr.fields[f.key].placeholder} value={r[f.key]} onChange={(e) => onUpdate(r.id, { [f.key]: e.target.value })} />
                     ) : (
-                      <input id={`${f.key}-${r.id}`} maxLength={f.max} placeholder={f.placeholder} value={r[f.key]} onChange={(e) => onUpdate(r.id, { [f.key]: e.target.value })} />
+                      <input id={`${f.key}-${r.id}`} maxLength={f.max} placeholder={tr.fields[f.key].placeholder} value={r[f.key]} onChange={(e) => onUpdate(r.id, { [f.key]: e.target.value })} />
                     )}
                   </div>
                 ))}
                 <div className="field">
-                  <label htmlFor={`basis-${r.id}`}>Base légale</label>
+                  <label htmlFor={`basis-${r.id}`}>{tr.legalBasis}</label>
                   <select id={`basis-${r.id}`} value={r.legal_basis} onChange={(e) => onUpdate(r.id, { legal_basis: e.target.value })}>
-                    {LEGAL_BASES.map((b) => <option key={b}>{b}</option>)}
+                    {LEGAL_BASES.map((b) => <option key={b} value={b}>{labelIn(t, b)}</option>)}
                   </select>
                 </div>
                 <label className="check" style={{ alignSelf: 'end' }}>
                   <input type="checkbox" checked={r.sensitive} onChange={(e) => onUpdate(r.id, { sensitive: e.target.checked })} />
-                  <span>Données sensibles (santé, opinions, origine, biométrie…) ou relatives aux infractions</span>
+                  <span>{tr.sensitive}</span>
                 </label>
               </fieldset>
               {!readOnly && (

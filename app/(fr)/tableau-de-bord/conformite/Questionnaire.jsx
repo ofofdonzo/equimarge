@@ -1,36 +1,36 @@
 'use client';
 import { Plus } from '@/components/icons';
-import { ANSWERS, DOMAINS, QUESTIONS, scoreLevel } from '@/lib/conformite.mjs';
+import { ANSWERS, DOMAINS, labelIn, questionIn, QUESTIONS, scoreLevel } from '@/lib/conformite.mjs';
+import { fill } from '@/lib/i18n.mjs';
 
-const pct = (v) => (v === null ? '–' : `${Math.round(v * 100)} %`);
 const needsAction = (a) => a === 'non' || a === 'partiel';
 
 // canPlan : seul Equimarge ajoute des actions au plan ; le client voit l'action recommandée.
-export default function Questionnaire({ answers, scores, domain, actions, canPlan = false, onAnswer, onAddActions }) {
+// t : textes dans la langue de la page (voir Workspace.jsx).
+export default function Questionnaire({ t, answers, scores, domain, actions, canPlan = false, onAnswer, onAddActions }) {
+  const tq = t.questionnaire;
+  const pct = (v) => (v === null ? '–' : fill(t.percent, { n: Math.round(v * 100) }));
   const inPlan = new Set(actions.map((a) => a.source).filter(Boolean));
 
   return (
     <div className="stack">
-      <p className="note" style={{ margin: 0 }}>
-        Répondez « Non concerné » quand une question ne s’applique pas : elle ne compte pas dans le score. Cliquez à
-        nouveau sur une réponse pour l’effacer.{!canPlan && ' Vos réponses sont visibles par Equimarge pour préparer votre accompagnement.'}
-      </p>
+      <p className="note" style={{ margin: 0 }}>{tq.note}{!canPlan && tq.visible}</p>
       {DOMAINS.filter((d) => !domain || d.key === domain).map((d) => {
-        const qs = QUESTIONS.filter((q) => q.domain === d.key);
+        const qs = QUESTIONS.filter((q) => q.domain === d.key).map((q) => questionIn(t, q));
         const s = scores.find((x) => x.key === d.key);
         const level = scoreLevel(s.score);
         const missing = qs.filter((q) => needsAction(answers[q.key]) && !inPlan.has(q.key));
         return (
           <section key={d.key} className="panel">
             <div className="panel-head">
-              <h2>{d.label}</h2>
+              <h2>{labelIn(t, d.label)}</h2>
               <span className="row" style={{ gap: 8 }}>
                 {s.answered === 0 ? (
-                  <span className="note">{s.total} questions</span>
+                  <span className="note">{fill(tq.questions, { total: s.total })}</span>
                 ) : (
                   <>
-                    <span className="note">{s.answered} / {s.total} réponses, {pct(s.score)}</span>
-                    <span className={'pill ' + level.state}>{level.label}</span>
+                    <span className="note">{fill(tq.progress, { answered: s.answered, total: s.total, score: pct(s.score) })}</span>
+                    <span className={'pill ' + level.state}>{labelIn(t, level.label)}</span>
                   </>
                 )}
               </span>
@@ -50,15 +50,15 @@ export default function Questionnaire({ answers, scores, domain, actions, canPla
                         className={'a-' + o.key}
                         onClick={() => onAnswer(q.key, o.key)}
                       >
-                        {o.label}
+                        {labelIn(t, o.label)}
                       </button>
                     ))}
                   </div>
                   {needsAction(a) && (
                     <div className="q-action">
-                      <span>Action recommandée : {q.action}</span>
+                      <span>{fill(tq.action, { action: q.action })}</span>
                       {inPlan.has(q.key) ? (
-                        <span className="pill ok">Dans le plan d’action</span>
+                        <span className="pill ok">{tq.inPlan}</span>
                       ) : !canPlan ? null : (
                         <button type="button" className="btn ghost sm" onClick={() => onAddActions([q])}>
                           <Plus size={14} />Ajouter au plan

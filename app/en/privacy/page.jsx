@@ -64,7 +64,7 @@ export default function Page() {
 
       <h2>Retention periods</h2>
       <ul>
-        <li>Account and self-assessment data, devices subscribed to notifications: for as long as the account is active. This data is erased as soon as you delete your account (“Mon compte” page of the website or app).</li>
+        <li>Account and self-assessment data, devices subscribed to notifications: for as long as the account is active. This data is erased as soon as you delete your account (“Settings” page on the website, “Mon compte” page in the app).</li>
         <li>Assignment file (documents, answers, messages, deliverables): during the assignment, then 3 years after it ends, unless you ask for earlier deletion. If you delete your account, this file is detached from your account and kept for that period; write to us to request its erasure.</li>
         <li>Assessment or quote requests and their follow-up: 3 years from the last exchange, then automatic deletion.</li>
         <li>Prospects: 3 years from the last contact initiated by you. If you refuse our messages, only the data needed to stop writing to you is kept.</li>
@@ -84,8 +84,8 @@ export default function Page() {
       <p>
         You have the right of access, rectification, erasure, restriction, portability and objection, in particular to
         prospecting, at any time and without having to give a reason. You can also set out instructions on what happens to your
-        data after your death. You can delete your account yourself from the “Mon compte” (My account) page of the website or
-        app. To exercise your other rights, write to <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>; we reply within one month. If
+        data after your death. You can delete your account yourself from the “Settings” page of your account on the
+        website or the “Mon compte” (My account) page of the app. To exercise your other rights, write to <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>; we reply within one month. If
         you believe that your rights have not been respected, you can lodge a complaint with the CNIL, the French data
         protection authority (<a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener noreferrer">www.cnil.fr/fr/plaintes</a>, in French).
       </p>

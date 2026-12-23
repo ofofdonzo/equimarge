@@ -1,22 +1,24 @@
 'use client';
 import { useState } from 'react';
 import { Plus } from '@/components/icons';
-import { FILE_ACCEPT, INFO_STATUSES } from '@/lib/conformite.mjs';
+import { FILE_ACCEPT, INFO_STATUSES, labelIn } from '@/lib/conformite.mjs';
+import { fill, langInfo } from '@/lib/i18n.mjs';
 
 const STATE = { 'À fournir': 'warn', Fourni: 'none', Validé: 'ok' };
-const frDate = (d) => new Date(`${d}T00:00:00`).toLocaleDateString('fr-FR');
 
 // Demandes d'informations : Equimarge (admin) les rédige, le client y répond et joint ses documents.
-export default function InfoRequests({ items, documents, role, today, onAdd, onUpdate, onRemove, onAnswer, onUpload, onOpenDoc }) {
+// t : textes dans la langue de la page (voir Workspace.jsx).
+export default function InfoRequests({ t, items, documents, role, today, onAdd, onUpdate, onRemove, onAnswer, onUpload, onOpenDoc }) {
+  const ti = t.infos;
   const admin = role === 'admin';
   const pending = items.filter((i) => i.status === 'À fournir').length;
 
   return (
     <section className="panel">
       <div className="panel-head">
-        <h2>{admin ? 'Demandes d’informations' : 'Questions d’Equimarge'}</h2>
+        <h2>{admin ? 'Demandes d’informations' : ti.title}</h2>
         <span className="row" style={{ gap: 8 }}>
-          {pending > 0 && <span className="pill warn">{pending} à fournir</span>}
+          {pending > 0 && <span className="pill warn">{fill(ti.pending, { n: pending })}</span>}
           {admin && (
             <button className="btn ghost sm" type="button" onClick={() => onAdd({ title: '', details: '', due_date: null, status: 'À fournir', response: '' })}>
               <Plus size={16} />Nouvelle demande
@@ -27,17 +29,18 @@ export default function InfoRequests({ items, documents, role, today, onAdd, onU
       <p className="note" style={{ marginTop: 0 }}>
         {admin
           ? 'Ce dont vous avez besoin pour avancer : le client répond ici et joint ses documents.'
-          : 'Ce dont Equimarge a besoin pour avancer sur votre dossier. Répondez directement et joignez vos documents.'}
+          : ti.note}
       </p>
       {items.length === 0 ? (
         <div className="empty">
-          <p className="note">{admin ? 'Aucune demande envoyée à ce client.' : 'Aucune demande en attente pour le moment.'}</p>
+          <p className="note">{admin ? 'Aucune demande envoyée à ce client.' : ti.empty}</p>
         </div>
       ) : (
         <div className="stack" style={{ gap: 12 }}>
           {items.map((i) => (
             <InfoCard
               key={i.id}
+              t={t}
               item={i}
               admin={admin}
               late={i.status === 'À fournir' && i.due_date && i.due_date < today}
@@ -55,7 +58,8 @@ export default function InfoRequests({ items, documents, role, today, onAdd, onU
   );
 }
 
-function InfoCard({ item: i, admin, late, docs, onUpdate, onRemove, onAnswer, onUpload, onOpenDoc }) {
+function InfoCard({ t, item: i, admin, late, docs, onUpdate, onRemove, onAnswer, onUpload, onOpenDoc }) {
+  const ti = t.infos;
   const [reply, setReply] = useState(i.response || '');
   const locked = i.status === 'Validé';
 
@@ -85,13 +89,13 @@ function InfoCard({ item: i, admin, late, docs, onUpdate, onRemove, onAnswer, on
       ) : (
         <div className="info-head">
           <div style={{ minWidth: 0 }}>
-            <h3>{i.title || 'Demande sans titre'}</h3>
+            <h3>{i.title || ti.untitled}</h3>
             {i.details && <p className="note">{i.details}</p>}
           </div>
           <span className="row" style={{ gap: 6 }}>
-            {i.due_date && <span className="note">Avant le {frDate(i.due_date)}</span>}
-            {late && <span className="pill bad">En retard</span>}
-            <span className={'pill ' + STATE[i.status]}>{i.status}</span>
+            {i.due_date && <span className="note">{fill(ti.before, { date: new Date(`${i.due_date}T00:00:00`).toLocaleDateString(langInfo(t.lang).tag) })}</span>}
+            {late && <span className="pill bad">{ti.late}</span>}
+            <span className={'pill ' + STATE[i.status]}>{labelIn(t, i.status)}</span>
           </span>
         </div>
       )}
@@ -111,15 +115,15 @@ function InfoCard({ item: i, admin, late, docs, onUpdate, onRemove, onAnswer, on
               onAnswer(reply.trim());
             }}
           >
-            <label className="mini" htmlFor={`r-${i.id}`}>Votre réponse</label>
+            <label className="mini" htmlFor={`r-${i.id}`}>{ti.answer}</label>
             <textarea id={`r-${i.id}`} rows={3} maxLength={4000} disabled={locked} value={reply} onChange={(e) => setReply(e.target.value)} />
             {!locked && (
               <div className="row">
                 <button type="submit" className="btn sm" disabled={!reply.trim() || reply.trim() === i.response}>
-                  {i.status === 'Fourni' ? 'Mettre à jour ma réponse' : 'Envoyer ma réponse'}
+                  {i.status === 'Fourni' ? ti.update : ti.send}
                 </button>
                 <label className="btn ghost sm file-btn">
-                  Joindre un document
+                  {ti.attach}
                   <input type="file" accept={FILE_ACCEPT} onChange={(e) => { if (e.target.files[0]) onUpload(e.target.files[0]); e.target.value = ''; }} />
                 </label>
               </div>

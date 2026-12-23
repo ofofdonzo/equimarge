@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Workspace from '@/app/(fr)/tableau-de-bord/conformite/Workspace';
 import { loadDossier } from '@/app/(fr)/tableau-de-bord/conformite/load';
 import { isMission } from '@/lib/conformite.mjs';
+import texts from '@/lib/texts/espace/fr.mjs';
 import { SITE } from './config';
 import { openUrl } from './platform';
 
@@ -54,7 +55,7 @@ export default function Dossier({ supabase, requestedTab, onAccount, reloadKey }
         <h1 style={{ margin: '4px 0 0' }}>{mission ? dossier.company || 'Votre mise en conformité' : 'Évaluez votre conformité'}</h1>
         {mission && dossier.offer && <p className="note" style={{ margin: '2px 0 0' }}>Votre mission : {dossier.offer}</p>}
       </div>
-      <Workspace role="client" dossier={dossier} initial={initial} setupMissing={failed} app={{ onAccount, requestedTab }} />
+      <Workspace role="client" t={texts.dossier} dossier={dossier} initial={initial} setupMissing={failed} app={{ onAccount, requestedTab }} />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import Fill from '@/components/Fill';
 import { Check, Lock, Shield } from '@/components/icons';
-import { DEFAULT_LANG, fill, pathFor } from '@/lib/i18n.mjs';
+import { DEFAULT_LANG, fill, langOfPath, pathFor } from '@/lib/i18n.mjs';
 
 const ICONS = { shield: Shield, lock: Lock, check: Check };
 
@@ -33,7 +33,7 @@ export default function LoginForm({ lang, t, initialMode = 'login', linkExpired 
   const [error, setError] = useState(linkExpired ? t.linkExpired : '');
   const [info, setInfo] = useState('');
   // N'accepte qu'un chemin interne, pour éviter une redirection vers un autre site
-  const next = suite.startsWith('/') && !suite.startsWith('//') && !suite.startsWith('/\\') ? suite : '/tableau-de-bord';
+  const next = suite.startsWith('/') && !suite.startsWith('//') && !suite.startsWith('/\\') ? suite : pathFor('space', lang);
   // Lien reçu par e-mail : s'il a expiré, /auth/callback ramène à la page de connexion dans la langue du visiteur
   const callback = (page) =>
     `${window.location.origin}/auth/callback?suite=${encodeURIComponent(page)}` + (lang === DEFAULT_LANG ? '' : `&langue=${lang}`);
@@ -72,8 +72,8 @@ export default function LoginForm({ lang, t, initialMode = 'login', linkExpired 
       if (isAdmin) target = '/admin';
     }
     router.push(target);
-    // Les espaces privés ont la mise en page française : depuis une autre langue, Next.js recharge déjà la page en entier
-    if (lang === DEFAULT_LANG) router.refresh();
+    // Vers une autre langue (le poste de travail est en français), Next.js recharge déjà la page en entier
+    if (langOfPath(target) === lang) router.refresh();
   }
 
   // Mot de passe oublié : le message est le même que le compte existe ou non (rien n'est révélé)
@@ -106,7 +106,6 @@ export default function LoginForm({ lang, t, initialMode = 'login', linkExpired 
         <span className="eyebrow">{signup ? t.signUpEyebrow : t.signInEyebrow}</span>
         <h1>{signup ? t.signUpHeading : t.signInHeading}</h1>
         <p className="lead">{t.lead}</p>
-        {t.language && <p className="note">{t.language}</p>}
         <ul className="benefits">
           {t.benefits.map(({ icon, title, text }) => {
             const Icon = ICONS[icon];

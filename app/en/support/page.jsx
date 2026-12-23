@@ -17,7 +17,7 @@ export default function Page() {
         <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a> or call <a href={CONTACT_TEL}>{CONTACT_PHONE_INTL}</a>. We usually
         reply within one business day.
       </p>
-      <p>The client account and the app are currently available in French only. The French labels are given below.</p>
+      <p>The website is available in English. The app is currently in French only: its French labels are given below.</p>
 
       <h2>Signing in</h2>
       <p>
@@ -29,8 +29,8 @@ export default function Page() {
 
       <h2>Answering a request and sending a document</h2>
       <p>
-        In the “Demandes” (Requests) tab, write your answer and attach a document: PDF, Word or Excel file, image or photo
-        taken with your iPhone (10 MB maximum). Documents are stored in the private area of your file: only you and
+        On the website, open “My file”, then “Questions”. In the app, open the “Demandes” (Requests) tab. Write your answer
+        and attach a document: PDF, Word or Excel file, image or photo taken with your iPhone (10 MB maximum). Documents are stored in the private area of your file: only you and
         Equimarge have access to them. Document upload and messaging become available as soon as your assignment starts.
       </p>
 
@@ -43,8 +43,8 @@ export default function Page() {
 
       <h2>Deleting your account</h2>
       <p>
-        In the app or on the website, open “Mon compte” (My account), then “Supprimer mon compte” (Delete my account).
-        Deletion is immediate. The <Link href="/en/privacy">privacy policy</Link> explains what is erased and what is kept.
+        On the website, open “Settings” in your account, then “Delete my account”. In the app, open “Mon compte” (My
+        account), then “Supprimer mon compte” (Delete my account). Deletion is immediate. The <Link href="/en/privacy">privacy policy</Link> explains what is erased and what is kept.
       </p>
     </article>
   );

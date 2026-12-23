@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { DEFAULT_LANG, pathFor } from '@/lib/i18n.mjs';
+import { langOfPath, pathFor } from '@/lib/i18n.mjs';
 
 function fromRecoveryLink(session) {
   try {
@@ -45,10 +45,10 @@ export default function NewPasswordForm({ lang, t }) {
       return setError(error.code === 'same_password' ? t.same : error.code === 'weak_password' ? t.weak : t.failed);
     }
     const { data: isAdmin } = await supabase.rpc('is_admin');
-    const target = isAdmin ? '/admin' : '/tableau-de-bord';
+    const target = isAdmin ? '/admin' : pathFor('space', lang);
     router.push(target);
-    // Les espaces privés ont la mise en page française : depuis une autre langue, Next.js recharge déjà la page en entier
-    if (lang === DEFAULT_LANG) router.refresh();
+    // Vers une autre langue (le poste de travail est en français), Next.js recharge déjà la page en entier
+    if (langOfPath(target) === lang) router.refresh();
   }
 
   if (ready === null) return <p className="note">{t.wait}</p>;

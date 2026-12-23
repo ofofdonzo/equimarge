@@ -2,20 +2,21 @@
 import { useState } from 'react';
 import { Download } from '@/components/icons';
 import { FILE_ACCEPT, fileSize } from '@/lib/conformite.mjs';
-
-const frDate = (iso) => new Date(iso).toLocaleDateString('fr-FR');
+import { fill, langInfo } from '@/lib/i18n.mjs';
 
 // Documents du dossier : livrables d'Equimarge et pièces transmises par le client.
 // `only` : 'Client' ou 'Livrable' pour n'afficher qu'une des deux listes (espace client sur le site).
-export default function Documents({ documents, infos, role, offline, only = null, onUpload, onOpen, onRemove }) {
+// t : textes dans la langue de la page (voir Workspace.jsx).
+export default function Documents({ t, documents, infos, role, offline, only = null, onUpload, onOpen, onRemove }) {
+  const td = t.documents;
   const admin = role === 'admin';
   const [kind, setKind] = useState('Livrable');
   const titleOf = (id) => infos.find((i) => i.id === id)?.title;
   const groups = [
-    { kind: 'Livrable', title: 'Livrables d’Equimarge', empty: admin ? 'Aucun livrable déposé.' : 'Vos livrables apparaîtront ici dès qu’ils seront prêts.' },
-    { kind: 'Client', title: admin ? 'Documents transmis par le client' : 'Vos documents transmis', empty: 'Aucun document transmis.' },
+    { kind: 'Livrable', title: td.deliverables, empty: admin ? 'Aucun livrable déposé.' : td.noDeliverable },
+    { kind: 'Client', title: admin ? 'Documents transmis par le client' : td.yours, empty: td.noDocument },
   ].filter((g) => !only || g.kind === only);
-  const heading = only === 'Livrable' ? 'Livrables' : only === 'Client' ? 'Documents à déposer' : 'Documents';
+  const heading = only === 'Livrable' ? td.headingDeliverables : only === 'Client' ? td.headingUpload : td.heading;
   const canUpload = admin || only !== 'Livrable';
 
   return (
@@ -30,7 +31,7 @@ export default function Documents({ documents, infos, role, offline, only = null
             </select>
           )}
           {canUpload && <label className={'btn ghost sm file-btn' + (offline ? ' disabled' : '')}>
-            {admin ? 'Déposer un document' : 'Transmettre un document'}
+            {admin ? 'Déposer un document' : td.upload}
             <input
               type="file"
               accept={FILE_ACCEPT}
@@ -41,12 +42,9 @@ export default function Documents({ documents, infos, role, offline, only = null
         </span>
       </div>
       {only === 'Livrable' ? (
-        <p className="note" style={{ marginTop: 0 }}>Les documents préparés par Equimarge pour votre entreprise. Cliquez pour les télécharger.</p>
+        <p className="note" style={{ marginTop: 0 }}>{td.deliverablesNote}</p>
       ) : (
-      <p className="note" style={{ marginTop: 0 }}>
-        {only === 'Client' && 'Déposez ici les pièces demandées par Equimarge. '}PDF, Word, Excel, images ou texte, 10 Mo au plus par fichier. Les documents sont conservés dans un espace privé :
-        seuls vous et Equimarge y avez accès. Ne transmettez que ce qui est nécessaire à la mission.
-      </p>
+        <p className="note" style={{ marginTop: 0 }}>{only === 'Client' && td.uploadNote}{td.formats}</p>
       )}
       <div className={groups.length > 1 ? 'grid2' : undefined}>
         {groups.map((g) => {
@@ -63,12 +61,12 @@ export default function Documents({ documents, infos, role, offline, only = null
                       <span className="doc-name">
                         <b>{d.name}</b>
                         <span className="note">
-                          {frDate(d.created_at)}, {fileSize(d.size)}
+                          {new Date(d.created_at).toLocaleDateString(langInfo(t.lang).tag)}, {fileSize(d.size, t.lang)}
                           {d.info_request_id && titleOf(d.info_request_id) ? `, ${titleOf(d.info_request_id)}` : ''}
                         </span>
                       </span>
                       <span className="row" style={{ gap: 4, flexWrap: 'nowrap' }}>
-                        <button type="button" className="btn ghost sm" onClick={() => onOpen(d)} aria-label={`Télécharger ${d.name}`}>
+                        <button type="button" className="btn ghost sm" onClick={() => onOpen(d)} aria-label={fill(td.download, { name: d.name })}>
                           <Download size={16} />
                         </button>
                         {admin && (

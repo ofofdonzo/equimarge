@@ -65,7 +65,7 @@ export default function Page() {
 
       <h2>Plazos de conservación</h2>
       <ul>
-        <li>Datos de la cuenta y del autodiagnóstico, dispositivos suscritos a las notificaciones: mientras la cuenta esté activa. Se borran en cuanto usted elimina su cuenta (página «Mon compte» del sitio web o de la aplicación).</li>
+        <li>Datos de la cuenta y del autodiagnóstico, dispositivos suscritos a las notificaciones: mientras la cuenta esté activa. Se borran en cuanto usted elimina su cuenta (página «Ajustes» del sitio web o página «Mon compte» de la aplicación).</li>
         <li>Expediente de un encargo (documentos, respuestas, mensajes, entregables): durante el encargo y 3 años después de su finalización, salvo que solicite antes su supresión. Si elimina su cuenta, este expediente se separa de ella y se conserva durante ese plazo; escríbanos para solicitar su supresión.</li>
         <li>Solicitudes de diagnóstico o de presupuesto y su seguimiento: 3 años desde el último intercambio y, después, supresión automática.</li>
         <li>Clientes potenciales: 3 años desde el último contacto por su parte. Si rechaza nuestros mensajes, solo se conservan los datos necesarios para no volver a escribirle.</li>
@@ -85,8 +85,8 @@ export default function Page() {
       <p>
         Usted tiene derecho de acceso, rectificación, supresión, limitación, portabilidad y oposición, en particular a la
         prospección comercial, en cualquier momento y sin necesidad de justificarse. También puede dejar instrucciones sobre el
-        destino de sus datos después de su fallecimiento. Puede eliminar su cuenta directamente desde la página «Mon compte» (Mi
-        cuenta) del sitio web o de la aplicación. Para ejercer sus demás derechos, escriba a <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>;
+        destino de sus datos después de su fallecimiento. Puede eliminar su cuenta directamente desde la página «Ajustes» de su
+        cuenta en el sitio web o la página «Mon compte» (Mi cuenta) de la aplicación. Para ejercer sus demás derechos, escriba a <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>;
         respondemos en el plazo de un mes. Si considera que no se han respetado sus derechos, puede presentar una reclamación ante
         la CNIL, la autoridad francesa de protección de datos (<a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener noreferrer">www.cnil.fr/fr/plaintes</a>, en francés).
       </p>

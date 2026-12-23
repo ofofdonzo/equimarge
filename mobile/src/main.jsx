@@ -10,6 +10,7 @@ import Login from './Login';
 import Dossier from './Dossier';
 import Account from './Account';
 import Workspace from '@/app/(fr)/tableau-de-bord/conformite/Workspace';
+import texts from '@/lib/texts/espace/fr.mjs';
 import { demoData } from './demo';
 
 /* global __DEMO__ */
@@ -145,7 +146,7 @@ function DemoApp() {
               <h1 style={{ margin: '4px 0 0' }}>{DEMO_DOSSIER.company}</h1>
               <p className="note" style={{ margin: '2px 0 0' }}>Votre mission : {DEMO_DOSSIER.offer}</p>
             </div>
-            <Workspace role="client" dossier={DEMO_DOSSIER} initial={DEMO_INITIAL} offline app={{ onAccount: () => setScreen('account'), requestedTab, demo: true }} />
+            <Workspace role="client" t={texts.dossier} dossier={DEMO_DOSSIER} initial={DEMO_INITIAL} offline app={{ onAccount: () => setScreen('account'), requestedTab, demo: true }} />
           </div>
         )}
       </main>
